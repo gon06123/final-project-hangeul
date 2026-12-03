@@ -34,7 +34,7 @@
       'Stack the metal letters until the top of the tower touches the top of the screen. Lift one high and slam it down, crash two of the same letter together, or scrape one along the floor for a long time to change the metal — and each time, a new ㅅ falls.',
       'Each time you lift a letter high and slam it onto the floor, a stroke grows. More strokes make it heavier, and its sound stronger.',
       'Write the same letter side by side to mark a tense sound. Crash two of the same letter together hard and they join; different letters bounce apart.',
-      'A letter made by changing the shape instead of adding a stroke. Like a ㅅ heated until it softens, ㅿ (half-sibilant) is a softer sound than ㅅ.',
+      'A letter made by changing the shape instead of adding a stroke. Like a ㅅ heated until it softens, ㅿ (ban-siot) is a softer sound than ㅅ.',
       '“The teeth are hard and cut, so they are metal (金).” The tooth sound ㅅ is made against the hard teeth, so it belongs to metal among the five elements.',
     ]],
     ['.rule-note', [

@@ -14,9 +14,9 @@
      새 ㅅ 은 크기가 랜덤(0.6~1.45배, 있는 글자들과 되도록 다른 크기). 클수록 무거움(넓이만큼):
      늦게 딸려 오고, 쿵이 낮고 크고, 불똥이 많음. 병서로 붙으면 두 크기의 넓이 평균
    · 이체: ㅅ 을 바닥에 오래·빨리 긁으면 달아오름(아래부터 바래 오르고 열기가 피어오름) → 다 달면 물러져 ㅿ.
-     ㅿ 은 여린 소리(반치음): 쿵이 둔하고 불똥이 적음. 다른 글자는 달아올라도 모양이 안 바뀜
+     ㅿ 은 여린 소리(반시옷): 쿵이 둔하고 불똥이 적음. 다른 글자는 달아올라도 모양이 안 바뀜
    · 소리: 닿을 때 쇳소리(쨍) + 둔탁한 쿵, 긁을 때 쇠 긁는 소리
-   끝: 쇠 글자를 쌓아 탑 꼭대기가 화면 위 끝에 닿으면 — 글자 사이 틈이 아래부터 쇳물처럼 메워져 탑이 한 덩어리 쇠로 굳음 (이제 통째로 움직임).
+   끝: 쇠 글자를 쌓아 탑 꼭대기가 화면 위 끝에 닿으면 — 맞닿은 곳마다 아래부터 불똥이 튀며 탑이 달아올라 한 덩어리 쇠로 굳음 (틈은 메우지 않음) (이제 통째로 움직임).
      탑이 높아질수록 화면 위 끝의 가는 선이 진해짐.
    키보드: Space 로 들어 던지기 → 공중에서 한 번 더 Space 면 내려찍기, ← → 를 누르고 있으면 바닥에서 밀기 (마지막으로 잡은 글자), ↑ ↓ 로 다른 글자 고르기.
    글자 모양(닿는 점, 무게중심, 관성)은 페이지 글꼴의 글자를 픽셀로 재서 만듦 (ㅿ 은 Noto Sans KR).
@@ -247,6 +247,12 @@
   const LIFT = 0.3;          // 화면 높이의 배
   const vNeed = () => Math.sqrt(2 * G * LIFT * H) * 0.97; // 그 높이에서 그냥 떨어질 때의 빠르기
   const SLAM = 0.45;         // 내려찍을 때 바닥에 닿는 빠르기가 vNeed 의 이만큼은 되어야 함 (손이 잡아 끌어서 느림)
+  // 뜻하지 않은 가획 막기:
+  //  · 높이는 '이번에 손으로(또는 Space 로) 들어 올린 것'만 셈 — 탑 위에 얹혀 있던 글자를 잡아 내리는 건 아님
+  //  · 가획 높이 위에서 LIFT_HOLD 초 머물러야 준비됨 (반대편으로 옮기며 잠깐 스치는 건 아님)
+  //  · 거의 곧게 내려찍어야 함 (옆으로 빠르게 옮기다 닿는 건 아님)
+  const LIFT_HOLD = 0.25;
+  const SLAM_SLANT = 0.6;    // 닿을 때 옆 빠르기가 아래 빠르기의 이 배를 넘으면 내려찍기가 아님
   const V_MERGE = 0.42;      // 병서: 이만큼(화면 높이/초) 빨리 옆으로 부딪혀야 붙음
   const HEAT_RATE = 0.7, COOL = 0.12; // 이체: 긁을 때 달아오르는 빠르기, 식는 빠르기 (1 이 되면 ㅿ)
   const COOL_SOFT = 0.45;    // ㅿ 이 된 뒤 식는 빠르기
@@ -505,7 +511,7 @@
     }
   }
   // 끝: 탑 꼭대기가 화면 위 끝에 닿음 → 위 끝선이 번쩍 · 쿵 멈칫 →
-  //     글자와 글자 사이 맞닿은 틈이 아래부터 차례로 쇳물처럼 메워짐 (이음매마다 불똥 · 치익) →
+  //     글자와 글자가 맞닿은 곳마다 아래부터 차례로 불똥 · 치익 (틈은 메우지 않음) →
   //     탑 전체가 한 덩어리 쇠로 굳어 달아올랐다가 천천히 식음 · 길게 우웅. 이제 잡으면 탑이 통째로 움직임
   let lastPairs = [];
   // 볼록 껍질 (monotone chain)
@@ -622,7 +628,7 @@
       ringSound(1);
       edgeSparks(g, 40, 0.6);
     });
-    if (live) live.textContent = `탑 꼭대기의 ${top.ch} 이 화면 위 끝에 닿았습니다. 쌓은 ${members.length} 글자의 틈이 메워져 한 덩어리 쇠로 굳습니다. 이는 단단하고 끊으니, 잇소리 ㅅ 은 쇠입니다.`;
+    if (live) live.textContent = `탑 꼭대기의 ${top.ch} 이 화면 위 끝에 닿았습니다. 쌓은 ${members.length} 글자가 달아올라 한 덩어리 쇠로 굳습니다. 이는 단단하고 끊으니, 잇소리 ㅅ 은 쇠입니다.`;
   }
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -742,7 +748,11 @@
     // 2) 닿은 점 모으기: 바닥 · 양옆 벽 · 글자끼리
     for (const b of bodies) {
       b.wh = worldHull(b); b.bb = bbox(b.wh); b.wp = null;
-      if (b.bb.y1 < floorY - LIFT * H) b.high = true; // 가획 높이 위로 들렸음 (바닥에 닿을 때까지 기억)
+      // 가획 높이 위로 들려 잠깐 머묾 (바닥에 닿을 때까지 기억). 손에 잡혔거나 Space 로 던진 글자만
+      if ((grab && grab.b === b) || b.kbLift) {
+        if (b.bb.y1 < floorY - LIFT * H) { b.liftT = (b.liftT || 0) + dt; if (b.liftT >= LIFT_HOLD || b.kbLift) b.high = true; } // Space 로 던진 건 곧게 오르내리니 머물 필요 없음
+        else if (!b.high) b.liftT = 0;
+      }
     }
     const cs = [];
     for (const b of bodies) {
@@ -813,10 +823,11 @@
     for (const [b, v] of floorHit) {
       b.armed = false;
       const slammed = (grab && grab.b === b) || b.slam;
-      if (slammed && b.high && v >= SLAM * vNeed() && NEXT[b.ch]) events.push({ type: 'grow', b });
+      const straight = Math.abs(b.vx) <= SLAM_SLANT * v;
+      if (slammed && b.high && straight && v >= SLAM * vNeed() && NEXT[b.ch]) events.push({ type: 'grow', b });
     }
     // 바닥에 닿으면 들었던 높이 · 내려찍기는 잊음
-    for (const c of cs) if (c.floor) { c.A.high = false; c.A.slam = false; }
+    for (const c of cs) if (c.floor) { c.A.high = false; c.A.slam = false; c.A.liftT = 0; c.A.kbLift = false; }
     // 글자끼리 부딪힘: 같은 글자가 옆으로 세게 → 병서, 아니면 쨍 하고 튕김
     for (const k in pairs) {
       const { v, c } = pairs[k];
@@ -1086,15 +1097,6 @@
   function spawn() {
     if (bodies.length >= MAX_BODIES) return; // 꽉 참: 더는 안 떨어짐 (있는 글자는 그대로)
     const stay = bodies;
-    // 바닥에서 다른 글자들과 가장 먼 자리에 떨어짐
-    const lo = home.left + SIZE * 0.6, hi = Math.max(lo, W - SIZE * 0.6);
-    let x = home.x, best = -1;
-    for (let i = 0; i <= 24; i++) {
-      const cx = lerp(lo, hi, i / 24);
-      const d = stay.length ? Math.min(...stay.map((b) => Math.abs(b.x - cx))) : Infinity;
-      const score = d + rand() * SIZE * 0.2; // 비슷하면 조금씩 다른 자리
-      if (score > best) { best = score; x = cx; }
-    }
     // 크기는 랜덤. 몇 개 뽑아 지금 있는 글자들과 크기가 가장 다른 것으로 (늘 크고 작은 게 섞이게)
     let k = 1, kBest = -1;
     for (let i = 0; i < 4; i++) {
@@ -1102,9 +1104,26 @@
       const d = stay.length ? Math.min(...stay.map((o) => Math.abs(o.k - c))) : 1;
       if (d > kBest) { kBest = d; k = c; }
     }
-    const b = makeBody('ㅅ', x, -SIZE * k, k);
+    const b = makeBody('ㅅ', 0, -SIZE * k, k);
     b.a = (rand() - 0.5) * 0.4;
     b.w = (rand() - 0.5) * 1.2;
+    // 새 글자의 가로 반폭 (떨어지며 조금 돌아도 안 닿게 여유를 둠)
+    const nb = bbox(worldHull(b));
+    const hw = Math.max(-nb.x0, nb.x1) * 1.15 + SIZE * 0.08;
+    // 있는 글자(탑 포함)의 가로 너비와 겹치지 않는, 가장 넓게 빈 바닥 자리에 떨어짐 → 탑을 건드려 무너뜨리지 않게
+    const spans = stay.map((o) => o.bb || bbox(worldHull(o)));
+    const lo = home.left + hw, hi = Math.max(lo, W - hw);
+    let x = home.x, best = -Infinity;
+    for (let i = 0; i <= 48; i++) {
+      const cx = lerp(lo, hi, i / 48);
+      // 가장 가까운 글자까지의 가로 틈 (겹치면 음수)
+      let gap = Infinity;
+      for (const s of spans) gap = Math.min(gap, Math.max(s.x0 - (cx + hw), (cx - hw) - s.x1));
+      const score = gap + rand() * SIZE * 0.1; // 비슷하면 조금씩 다른 자리
+      if (score > best) { best = score; x = cx; }
+    }
+    b.x = x;
+    b.wh = worldHull(b); b.bb = bbox(b.wh);
     bodies.push(b);
   }
 
@@ -1162,7 +1181,7 @@
     g.addColorStop(1, hotC(0));
     return g;
   }
-  // 굳은 탑: 글자들을 각자 자리에 그리고 (달아오름은 탑 전체 높이에 걸쳐 하나로), 이음매를 쇳물처럼 메움
+  // 굳은 탑: 글자들을 각자 자리에 그림 (달아오름은 탑 전체 높이에 걸쳐 하나로). 글자 사이 틈은 메우지 않음
   function drawTower(g, alpha) {
     const s1 = sc(g), c = Math.cos(g.a), sn = Math.sin(g.a);
     const wh = worldHull(g);
@@ -1173,50 +1192,6 @@
       drawGlyph({ x: g.x + (c * m.lx - sn * m.ly) * s1, y: g.y + (sn * m.lx + c * m.ly) * s1, a: g.a + m.la, k: m.k, heat: g.heat, shape: m.shape, low, reach },
         m.ch, m.shape, alpha);
     }
-    ctx.save();
-    ctx.translate(g.x, g.y);
-    ctx.rotate(g.a);
-    ctx.scale(s1, s1);
-    ctx.globalAlpha = alpha;
-    const pad = WELD_GAP * 0.15; // 획 안쪽으로 살짝 겹쳐 이음매에 틈이 안 보이게
-    // 이음매도 글자와 같은 달아오름 띠로 칠함 (이음매만 색이 따로 놀아 회색 덩어리로 보이지 않게)
-    const toL = (wx, wy) => { const dx = wx - g.x, dy = wy - g.y; return [(c * dx + sn * dy) / s1, (-sn * dx + c * dy) / s1]; };
-    const [gx0, gy0] = toL(g.x, low), [gx1, gy1] = toL(g.x, low - reach);
-    const base = g.heat > 0.02 ? heatGrad(ctx, gx0, gy0, gx1, gy1, g.heat) : rgba(ink, 1);
-    g.shape.welds.forEach((w, i) => {
-      const t = now - (g.fuseT + WELD_T0 + i * WELD_STEP);
-      if (t <= 0) return;
-      const e = 1 - Math.pow(1 - clamp(t / WELD_GROW, 0, 1), 3); // 빠르게 차올랐다가 천천히 멈춤
-      const thr = WELD_GAP * e;                                   // 이만큼 좁은 틈까지 메워짐 (닿은 곳에서 번져 나감)
-      const fresh = clamp(1 - t / 1.5, 0, 1);                     // 막 메운 쇳물은 잠깐 환함 → 곧 글자와 같은 색
-      ctx.beginPath();
-      const n = w.yU.length;
-      for (let a = 0; a < n; a++) {
-        const ok = (j) => j < n && isFinite(w.yU[j]) && isFinite(w.yL[j]) && w.yL[j] - w.yU[j] <= thr;
-        if (!ok(a)) continue;
-        let b = a;
-        while (ok(b + 1)) b++;
-        // a ~ b 칸: 위 글자 아랫선을 따라 가고, 아래 글자 윗선을 따라 돌아옴.
-        // 양 끝은 세로로 자르지 않고 틈 높이만큼 안쪽으로 비스듬히 (용접 자국처럼) → 네모난 덩어리로 안 보임
-        const X = (j) => w.x0 + (j + 0.5) * w.bw;
-        const L = X(a) - w.bw * 0.5, R = X(b) + w.bw * 0.5;
-        let l2 = L + (w.yL[a] - w.yU[a]), r2 = R - (w.yL[b] - w.yU[b]);
-        if (l2 > r2) l2 = r2 = (l2 + r2) / 2;
-        const yLat = (x) => w.yL[clamp(Math.floor((x - w.x0) / w.bw), a, b)] + pad;
-        ctx.moveTo(L, w.yU[a] - pad);
-        for (let j = a; j <= b; j++) ctx.lineTo(X(j), w.yU[j] - pad);
-        ctx.lineTo(R, w.yU[b] - pad);
-        ctx.lineTo(r2, yLat(r2));
-        for (let j = b; j >= a; j--) if (X(j) > l2 && X(j) < r2) ctx.lineTo(X(j), w.yL[j] + pad);
-        ctx.lineTo(l2, yLat(l2));
-        ctx.closePath();
-        a = b;
-      }
-      ctx.fillStyle = base;
-      ctx.fill();
-      if (fresh > 0.01) { ctx.fillStyle = rgba(mix(ink, paper, 0.5), fresh); ctx.fill(); }
-    });
-    ctx.restore();
   }
   // 화면 위 끝의 가는 선: 탑이 높아질수록 진해짐 (탑 윗끝이 화면 높이의 45% 를 넘으면 보이기 시작).
   // 닿은 순간: 굵게 번쩍하고 천천히 사라짐
@@ -1509,14 +1484,14 @@
       ctx.stroke();
     }
 
-    // 들어 올린 동안: 가획 높이 점선 (가장 낮은 끝이 넘으면 진해짐).
+    // 들어 올린 동안: 가획 높이 점선 (가장 낮은 끝이 넘어 머무는 동안 차츰 진해짐 → 다 진해지면 내려찍기 준비됨).
     // 바닥에서 긁는 중이거나 더 돋을 획이 없으면 안 보임
     if (grab && bodies.includes(grab.b) && NEXT[grab.b.ch] && lowestY(grab.b) < floorY - 0.04 * H) {
       const y = floorY - LIFT * H;
-      const over = lowestY(grab.b) < y;
+      const ready = grab.b.high ? 1 : clamp((grab.b.liftT || 0) / LIFT_HOLD, 0, 1);
       ctx.save();
       ctx.setLineDash([6 * Math.max(1, uu), 8 * Math.max(1, uu)]);
-      ctx.strokeStyle = rgba(ink, over ? 0.55 : 0.16);
+      ctx.strokeStyle = rgba(ink, 0.16 + 0.39 * ready);
       ctx.lineWidth = lw;
       ctx.beginPath();
       ctx.moveTo(0, y);
@@ -1632,6 +1607,8 @@
     const hit = pick(p.x, p.y);
     if (!hit) return;
     grab = { b: hit.b, lx: hit.l.x, ly: hit.l.y, id: e.pointerId };
+    // 새로 잡으면 전에 들었던 높이 · 내려찍기는 잊음 (탑 위나 공중에서 다시 잡아도 처음부터)
+    hit.b.high = false; hit.b.slam = false; hit.b.liftT = 0; hit.b.kbLift = false;
     focus = hit.b;
     // 잡은 글자를 맨 위에 (다른 글자 앞에 그려지고 먼저 잡힘)
     bodies = bodies.filter((b) => b !== hit.b).concat(hit.b);
@@ -1683,6 +1660,7 @@
         b.w += (rand() - 0.5) * 3;
         b.restT = 0; b.sleep = false;
         b.armed = true;
+        b.kbLift = true; b.liftT = 0;
       } else if (!b.slam) { // 공중에 있을 때: 바닥으로 내려찍기
         b.vy = Math.max(b.vy, 0) + vNeed() * 0.8;
         b.w *= 0.5;
