@@ -405,8 +405,9 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
 .intro-hint:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 /* 떠날 때: 천·지·인과 글은 사라지고, 다섯 자음만 원판으로 날아감 */
-.intro-trio, .intro-text { transition: opacity .4s ease; }
+.intro-trio, .intro-lcaps, .intro-text { transition: opacity .4s ease; }
 .intro.is-leaving .intro-trio,
+.intro.is-leaving .intro-lcaps, /* 자음 이름은 남지 않고 사라짐 (자음만 원판으로 날아감) */
 .intro.is-leaving .intro-text { opacity: 0; }
 .intro.is-leaving .intro-letter-in { animation: none; opacity: 1; transform: none; } /* 아직 안 써진 글자도 함께 */
 

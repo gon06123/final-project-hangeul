@@ -92,7 +92,8 @@
     ['.about-copy', '© 2026 The Philosophy of Hangeul. All rights reserved.'],
 
     // 처음 화면 소개 (천·지·인 이름은 js/penta.js 가 먼저 만들어 둠)
-    ['.intro-cap', ['Sky', 'Earth', 'Human']],
+    // 천·지·인 이름 3 + 자음 아래 소리 이름 5 (js/penta.js 가 이 차례로 만듦)
+    ['.intro-cap', ['Sky', 'Earth', 'Human', 'Molar', 'Tongue', 'Lips', 'Teeth', 'Throat']],
     ['.intro-title', 'The Philosophy of Hangeul'],
     ['.intro-desc', [
       'Consonants are shaped after the organs that make each sound; vowels, after heaven, earth and humankind.',

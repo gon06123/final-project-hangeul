@@ -586,7 +586,17 @@
       outer.append(inner);
       return { outer, k, from: null };
     });
-    isvg.append(trio, ...letters.map((l) => l.outer));
+    // 자음 아래 작은 이름: 어느 자리에서 나는 소리인지 (천·지·인 이름과 같은 모양, 글자가 써진 뒤 나타남)
+    const SOUND = ['어금닛소리', '혓소리', '입술소리', '잇소리', '목구멍소리'];
+    const lcaps = el('g', { class: 'intro-lcaps' });
+    const lcap = letters.map((l) => {
+      const t = el('text', { class: 'intro-cap' });
+      t.textContent = SOUND[l.k];
+      t.style.setProperty('--d', `${1500 + l.k * 150 + 250}ms`);
+      lcaps.append(t);
+      return t;
+    });
+    isvg.append(trio, ...letters.map((l) => l.outer), lcaps);
     fitLetters();
 
     let leaving = false;
@@ -616,6 +626,10 @@
       letters.forEach((l) => {
         l.from = { x: W / 2 + (l.k - 2) * 1.6 * L, y: cy, s: L };
         l.outer.setAttribute('transform', `translate(${l.from.x} ${l.from.y}) scale(${L})`);
+        const t = lcap[l.k];
+        t.setAttribute('x', l.from.x);
+        t.setAttribute('y', cy + L * 0.5 + Math.max(14, H * 0.022));
+        t.setAttribute('font-size', Math.max(13, H * 0.0139));
       });
       text.style.setProperty('--intro-text-top', `${cy + L * 0.5 + Math.max(80, H * 0.13)}px` /* 자음과 제목 사이를 넉넉히 */);
     }
