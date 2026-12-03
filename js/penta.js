@@ -483,6 +483,48 @@
     }
   }
 
+  // 장면에서 옆 장면으로 바로 (왼쪽 설명 위의 ← · → 버튼). 원판을 거치지 않음:
+  // 지금 장면은 스르르 사라지고(css) 새 장면이 처음 상태로 나타남. 원판은 보이지 않는 채 그 칸을 위로 돌려 둠
+  // (뒤로 가면 그 칸에서 원판으로). 주소는 덮어씀 → 뒤로가기 한 번이면 원판으로
+  function switchTo(scene) {
+    if (busy || view === 'penta' || view === scene || !SCENE[scene]) return;
+    const old = view, O = SCENE[old], S = SCENE[scene];
+    history.replaceState({ view: scene }, '', `#${scene}`);
+    cells[O.k].classList.remove('is-flying');
+    turnTo(S.k, true);
+    S.reset(); // 원판에서 날아오는 글자 없이 처음부터 (쇠: 위에서 ㅅ 둘이 떨어짐)
+    view = scene;
+    body.dataset.view = scene;
+    if (S.landed) S.landed();
+    // 나간 장면은 다 사라진 뒤에 비움 (css 의 사라지는 시간 0.9초)
+    setTimeout(() => { if (view !== old) O.reset(); }, 1000);
+  }
+  // 왼쪽 위 ‹ › : 원판 차례(木 火 土 金 水)에서 열린 장면만 앞뒤로 돎. 어디로 가는지는 이름표(title · 읽어 주는 말)로
+  const ORDER = CELLS.filter((c) => c.open && SCENE[c.scene]).map((c) => c.scene);
+  const NAME = { tree: ['木 나무', '木 Wood'], pond: ['水 물', '水 Water'], metal: ['金 쇠', '金 Metal'] };
+  const goBtns = [...document.querySelectorAll('.scene-go')];
+  const sideOf = (dir) => {
+    const i = ORDER.indexOf(view);
+    return i < 0 ? null : ORDER[(i + Number(dir) + ORDER.length) % ORDER.length];
+  };
+  function labelGo() {
+    const en = document.documentElement.lang === 'en';
+    goBtns.forEach((b) => {
+      const s = sideOf(b.dataset.dir);
+      if (!s) return;
+      const head = b.dataset.dir === '-1' ? (en ? 'Previous' : '이전') : (en ? 'Next' : '다음');
+      const label = `${head}: ${NAME[s] ? NAME[s][en ? 1 : 0] : s}`;
+      b.setAttribute('aria-label', label);
+      b.title = label;
+    });
+  }
+  goBtns.forEach((b) => {
+    b.addEventListener('pointerdown', (e) => e.stopPropagation()); // 나무·연못·쇠가 이 누름에 반응하지 않게
+    b.addEventListener('click', (e) => { e.stopPropagation(); const s = sideOf(b.dataset.dir); if (s) switchTo(s); });
+  });
+  new MutationObserver(labelGo).observe(body, { attributes: true, attributeFilter: ['data-view'] });
+  document.addEventListener('langchange', labelGo);
+
   back.addEventListener('click', (e) => {
     e.stopPropagation(); // 나무·연못이 이 클릭에 반응하지 않게
     goBack();

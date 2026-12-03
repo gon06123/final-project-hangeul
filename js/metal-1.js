@@ -470,8 +470,9 @@
   function towerTop() {
     let top = floorY;
     for (const b of bodies) {
-      if (!b.bb || (grab && grab.b === b) || (b.calmT || 0) < 0.2) continue;
-      top = Math.min(top, b.bb.y0);
+      if (!b.bb || b.shape.members || (grab && grab.b === b) || (b.calmT || 0) < 0.2) continue; // 이미 굳은 탑은 빼고
+      if (b.bb.y0 >= top || towerOf(b).onTower) continue; // 굳은 탑 위에 얹은 글자도 빼고 (완성으로 치지 않으니)
+      top = b.bb.y0;
     }
     return top;
   }
@@ -526,18 +527,23 @@
     return lo.slice(0, -1).concat(up.slice(0, -1));
   }
   // 탑: 꼭대기 글자에서부터 위아래로 얹힌 글자들을 따라감 (옆으로만 기댄 글자는 뺌)
+  // 이미 굳은 탑은 넣지 않음. 굳은 탑 위에 얹혀 있으면 onTower (그 위에 쌓아 닿은 건 새 탑으로 치지 않음)
   function towerOf(top) {
     const set = new Set([top]), q = [top];
+    let onTower = false;
     while (q.length) {
       const b = q.shift();
       for (const c of lastPairs) {
         if (Math.abs(c.ny) < 0.5) continue;
         const o = c.A === b ? c.B : c.B === b ? c.A : null;
         if (!o || set.has(o) || !bodies.includes(o) || (grab && grab.b === o)) continue;
+        if (o.shape.members) { onTower = true; continue; }
         set.add(o); q.push(o);
       }
     }
-    return [...set];
+    const list = [...set];
+    list.onTower = onTower;
+    return list;
   }
   // 여러 글자를 한 몸으로: 글자들의 모양 · 무게 · 돌림 무게를 하나로 합침 (모양 좌표는 크기 1 인 글자의 글꼴 px)
   function fuse(members) {
@@ -596,15 +602,16 @@
   const WELD_T0 = 0.25, WELD_STEP = 0.22, WELD_GROW = 0.7; // 쿵 뒤 메우기 시작 · 이음매마다 메워지기 시작하는 간격 · 메워지는 데 걸리는 시간
   let WELD_GAP = 0;          // 이 틈(글꼴 px)까지 메움 (fuse 에서 ㅅ 잉크 높이에 맞춰 정함)
   function finish(top) {
-    if (goal.done) return;
-    goal.done = true;
+    if (!bodies.includes(top) || top.shape.members) return;
+    goal.done = true; // 한 번이라도 굳혔음 (안내 예시는 더 안 보임)
     goal.doneT = now;
     if (ac) thud(0.8, 220, 0.12);
     if (!reduce) shake = { a: 5 * uu, t: now };
     freeze = reduce ? 0 : 0.1;
     const members = towerOf(top);
-    showCard('끝');
-    if (members.length < 2) { ringSound(1); return; }
+    // 탑을 다 쌓으면 다 굳은 뒤 새 ㅅ 하나가 떨어짐 (계속 가지고 놀 수 있게)
+    const dropAfter = (d) => { spawnAt.push(now + d); spawnAt.sort((a, b) => a - b); };
+    if (members.length < 2) { ringSound(1); dropAfter(1.2); return; }
     const g = fuse(members);
     const s1 = sc(g);
     const world = (x, y) => { const c = Math.cos(g.a), s = Math.sin(g.a); return { x: g.x + (c * x - s * y) * s1, y: g.y + (s * x + c * y) * s1 }; };
@@ -624,13 +631,15 @@
       g.heat = Math.max(g.heat, 0.55 + 0.45 * (i + 1) / g.shape.welds.length);
     }));
     // 다 메워지면 한 덩어리로 울림
-    later(WELD_T0 + g.shape.welds.length * WELD_STEP + WELD_GROW * 0.6, () => {
+    const ringT = WELD_T0 + g.shape.welds.length * WELD_STEP + WELD_GROW * 0.6;
+    later(ringT, () => {
       if (!bodies.includes(g)) return;
       g.heat = 1;
       ringSound(1);
       edgeSparks(g, 40, 0.6);
     });
-    if (live) live.textContent = `탑 꼭대기의 ${top.ch} 이 화면 위 끝에 닿았습니다. 쌓은 ${members.length} 글자가 달아올라 한 덩어리 쇠로 굳습니다. 이는 단단하고 끊으니, 잇소리 ㅅ 은 쇠입니다.`;
+    dropAfter(ringT + 1.2);
+    if (live) live.textContent = `탑 꼭대기의 ${top.ch} 이 화면 위 끝에 닿았습니다. 쌓은 ${members.length} 글자가 달아올라 한 덩어리 쇠로 굳습니다.`;
   }
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -982,10 +991,13 @@
     }
 
     // 8) 탑 꼭대기가 화면 위 끝에 닿으면 끝: 바닥에서 떠서(다른 글자 위에) 자리 잡은 글자(손에 든 것 아님)의 윗끝이 위 끝까지
-    if (!goal.done) {
+    //    여러 번 굳힐 수 있음: 이미 굳은 탑 · 그 위에 얹은 것은 빼고, 따로 쌓은 탑이 닿을 때마다
+    if (now - goal.doneT > 0.5) {
       for (const b of bodies) {
-        if ((grab && grab.b === b) || b.calmT < 0.35 || b.bb.y1 > floorY - 0.03 * H) continue;
+        if (b.shape.members || (grab && grab.b === b) || b.calmT < 0.35 || b.bb.y1 > floorY - 0.03 * H) continue;
         if (b.bb.y0 <= GOAL_Y()) {
+          const t = towerOf(b);
+          if (t.onTower || t.length < 2) continue;
           events.push({ type: 'done', b });
           break;
         }
@@ -1207,9 +1219,11 @@
   // 닿은 순간: 굵게 번쩍하고 천천히 사라짐
   function drawGoal(lw, dt) {
     const p = clamp((floorY - towerTop()) / (floorY - GOAL_Y()), 0, 1);
-    const want = goal.done ? 0 : Math.pow(clamp((p - 0.45) / 0.55, 0, 1), 1.5);
-    goal.near = lerp(goal.near, want, 1 - Math.exp(-(goal.done ? 1.2 : 5) * dt));
-    const flash = goal.done ? Math.pow(clamp(1 - (now - goal.doneT) / 1.6, 0, 1), 2) : 0;
+    // 막 굳힌 뒤 잠깐은 선이 천천히 옅어지고, 그 뒤로는 다음 탑의 높이를 따라감
+    const justDone = now - goal.doneT < 1.6;
+    const want = justDone ? 0 : Math.pow(clamp((p - 0.45) / 0.55, 0, 1), 1.5);
+    goal.near = lerp(goal.near, want, 1 - Math.exp(-(justDone ? 1.2 : 5) * dt));
+    const flash = Math.pow(clamp(1 - (now - goal.doneT) / 1.6, 0, 1), 2);
     const a = Math.max(goal.near * 0.7, flash);
     if (a > 0.01) {
       ctx.fillStyle = rgba(ink, a);
@@ -1226,7 +1240,6 @@
   const G_FIRST = 2.4, G_IDLE = 9;  // 안내가 나오기까지 (초): 처음 / 한 번 해 본 뒤
   const G_PHASE = 3.0, G_GAP = 0.35; // 한 장면 길이 · 장면 사이 쉼 (초)
   const G_KINDS = ['grow', 'pair', 'scrape', 'stack'];
-  const G_CARD = { grow: '가획', pair: '병서', scrape: '이체', stack: '손맛' };
   let lastInput = 0, touched = false;
   const guide = { a: 0, i: -1, t0: 0, sc: null, told: false };
   const ease = (t) => t * t * (3 - 2 * t);
@@ -1358,7 +1371,7 @@
       if (live) live.textContent = '글자를 들어 올렸다가 바닥에 세게 내려찍으면 획이 돋고, 같은 글자끼리 세게 부딪히면 맞붙고, ㅅ 을 바닥에 빠르게 긁으면 ㅿ 이 됩니다. 쌓아서 화면 위 끝에 닿게 해 보세요.';
     }
     const fade = guide.a * ease(clamp(tp / 0.2, 0, 1)) * (1 - clamp((tp - (G_PHASE - 0.4)) / 0.4, 0, 1));
-    if (fade > 0.3 && want && guide.shown !== guide.t0) { guide.shown = guide.t0; showCard(G_CARD[S.kind]); }
+    // 예시를 보여 주는 동안 왼쪽 설명은 '하늘까지 쌓기' 그대로 (예시마다 카드가 바뀌면 어수선함)
     const ga = 0.32 * fade, la = 0.7 * fade;     // 옅은 글자 · 글씨 진하기
     const A = S.A, gap = Math.max(12, SIZE * 0.12);
     const lx = (x, half) => [x + half + gap, x - half - gap];

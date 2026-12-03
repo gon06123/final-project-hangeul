@@ -732,6 +732,17 @@ body:not([data-view="penta"]) .to-penta { display: block; }
 }
 body:not([data-view="penta"]) .tree-tools { display: flex; }
 
+/* 옆 장면으로 ‹ › : 저장 버튼 오른쪽에 조금 더 띄워 둘 (돌아가기·저장과 다른 묶음임을 보임). 모양은 .tool-btn */
+.scene-tools {
+  position: fixed;
+  left: calc(var(--edge) + (var(--side-btn) + var(--side-gap)) * 2 + var(--side-gap) * 1.5);
+  top: var(--edge);
+  z-index: 4;
+  display: none;
+  gap: var(--side-gap);
+}
+body:not([data-view="penta"]) .scene-tools { display: flex; }
+
 /* ---------- 오른쪽 위: 음양 버튼 (ㅏ ㅗ 양 = 밝은 화면, ㅓ ㅜ 음 = 어두운 화면) ---------- */
 .theme-toggle {
   display: flex;

@@ -22,8 +22,7 @@
     ['.rule[data-rule="병서"] .rule-name', 'Doubling'],
     ['.rule[data-rule="이체"] .rule-name', 'Variant form'],
     ['.rule[data-rule="손맛"] .rule-name', 'Stack to the sky'],
-    ['.rule[data-rule="끝"] .rule-name', 'The metal sets'],
-    // 차례: 나무(4) → 연못(2) → 쇠(5) (index.html 의 차례)
+    // 차례: 나무(4) → 연못(2) → 쇠(4) (index.html 의 차례)
     ['.rule-desc', [
       'Add a stroke to a basic letter, and its sound grows stronger.',
       'Write the same letter side by side to mark a tense sound.',
@@ -35,7 +34,6 @@
       'Each time you lift a letter high and slam it onto the floor, a stroke grows. More strokes make it heavier, and its sound stronger.',
       'Write the same letter side by side to mark a tense sound. Crash two of the same letter together hard and they join; different letters bounce apart.',
       'A letter made by changing the shape instead of adding a stroke. Like a ㅅ heated until it softens, ㅿ (ban-siot) is a softer sound than ㅅ.',
-      '“The teeth are hard and cut, so they are metal (金).” The tooth sound ㅅ is made against the hard teeth, so it belongs to metal among the five elements.',
     ]],
     ['.rule-note', [
       'After the 16th century ㆁ merged into ㅇ; today it lives on only as the sound of ㅇ at the end of a syllable.',
