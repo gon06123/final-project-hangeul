@@ -562,20 +562,14 @@
     const isvg = intro.querySelector('.intro-svg');
     const text = intro.querySelector('.intro-text');
 
-    // 천·지·인 (점·가로·세로 차례로) + 아래 작은 이름
+    // 천·지·인 (점·가로·세로 차례로)
     const T0 = 300;
     const trio = el('g', { class: 'intro-trio' });
     const dot = el('circle');
     const earth = el('line', { pathLength: 1 });
     const man = el('line', { pathLength: 1 });
     [dot, earth, man].forEach((n, i) => n.style.setProperty('--d', `${T0 + i * 350}ms`));
-    const caps = ['하늘', '땅', '사람'].map((s, i) => {
-      const t = el('text', { class: 'intro-cap' });
-      t.textContent = s;
-      t.style.setProperty('--d', `${T0 + i * 350 + 250}ms`);
-      return t;
-    });
-    trio.append(dot, earth, man, ...caps);
+    trio.append(dot, earth, man);
 
     // 다섯 기본 자음: 원판 글자와 같은 글꼴·크기 맞춤(fitLetters)을 써서, 날아가 그대로 원판 글자가 됨
     const letters = CELLS.map((c, k) => {
@@ -586,17 +580,7 @@
       outer.append(inner);
       return { outer, k, from: null };
     });
-    // 자음 아래 작은 이름: 어느 자리에서 나는 소리인지 (천·지·인 이름과 같은 모양, 글자가 써진 뒤 나타남)
-    const SOUND = ['어금닛소리', '혓소리', '입술소리', '잇소리', '목구멍소리'];
-    const lcaps = el('g', { class: 'intro-lcaps' });
-    const lcap = letters.map((l) => {
-      const t = el('text', { class: 'intro-cap' });
-      t.textContent = SOUND[l.k];
-      t.style.setProperty('--d', `${1500 + l.k * 150 + 250}ms`);
-      lcaps.append(t);
-      return t;
-    });
-    isvg.append(trio, ...letters.map((l) => l.outer), lcaps);
+    isvg.append(trio, ...letters.map((l) => l.outer));
     fitLetters();
 
     let leaving = false;
@@ -615,21 +599,12 @@
       Object.entries({ cx: xs[0], cy: ty, r: sw * 0.95 }).forEach(([k, v]) => dot.setAttribute(k, v));
       Object.entries({ x1: xs[1] - L1 / 2, y1: ty, x2: xs[1] + L1 / 2, y2: ty, 'stroke-width': sw }).forEach(([k, v]) => earth.setAttribute(k, v));
       Object.entries({ x1: xs[2], y1: ty - L1 / 2, x2: xs[2], y2: ty + L1 / 2, 'stroke-width': sw }).forEach(([k, v]) => man.setAttribute(k, v));
-      caps.forEach((t, i) => {
-        t.setAttribute('x', xs[i]);
-        t.setAttribute('y', ty + L1 / 2 + Math.max(14, H * 0.022));
-        t.setAttribute('font-size', Math.max(13, H * 0.0139));
-      });
 
       const L = Math.min(H * 0.1, (W - 32) / 7.6); // 자음 크기
       const cy = H * 0.37;
       letters.forEach((l) => {
         l.from = { x: W / 2 + (l.k - 2) * 1.6 * L, y: cy, s: L };
         l.outer.setAttribute('transform', `translate(${l.from.x} ${l.from.y}) scale(${L})`);
-        const t = lcap[l.k];
-        t.setAttribute('x', l.from.x);
-        t.setAttribute('y', cy + L * 0.5 + Math.max(14, H * 0.022));
-        t.setAttribute('font-size', Math.max(13, H * 0.0139));
       });
       text.style.setProperty('--intro-text-top', `${cy + L * 0.5 + Math.max(80, H * 0.13)}px` /* 자음과 제목 사이를 넉넉히 */);
     }

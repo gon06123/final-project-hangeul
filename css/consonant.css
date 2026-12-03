@@ -346,14 +346,6 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
   transform: scale(0);
   animation: intro-pop .45s var(--ease-spring) var(--d) forwards;
 }
-.intro-cap {
-  fill: var(--muted);
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: hanging;
-  opacity: 0;
-  animation: intro-fade .5s ease var(--d) forwards;
-}
 /* 다섯 기본 자음: 하나씩 살짝 떠오르며 써짐 (1 = 글자 높이) */
 .intro-letter-in {
   fill: currentColor;
@@ -405,15 +397,13 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
 .intro-hint:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
 /* 떠날 때: 천·지·인과 글은 사라지고, 다섯 자음만 원판으로 날아감 */
-.intro-trio, .intro-lcaps, .intro-text { transition: opacity .4s ease; }
+.intro-trio, .intro-text { transition: opacity .4s ease; }
 .intro.is-leaving .intro-trio,
-.intro.is-leaving .intro-lcaps, /* 자음 이름은 남지 않고 사라짐 (자음만 원판으로 날아감) */
 .intro.is-leaving .intro-text { opacity: 0; }
 .intro.is-leaving .intro-letter-in { animation: none; opacity: 1; transform: none; } /* 아직 안 써진 글자도 함께 */
 
 @keyframes intro-draw { to { stroke-dashoffset: 0; } }
 @keyframes intro-pop { to { transform: scale(1); } }
-@keyframes intro-fade { to { opacity: 1; } }
 @keyframes intro-rise { to { opacity: 1; transform: none; } }
 @keyframes intro-breathe { 50% { opacity: .45; } }
 
