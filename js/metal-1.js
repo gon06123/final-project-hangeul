@@ -237,6 +237,8 @@
   const keys = { left: false, right: false };
 
   const MU = 0.32;           // 바닥 마찰
+  const UPRIGHT_T = 0.9, UPRIGHT_MAX = 0.4; // 얹을 때 똑바로 세우기: 얹힌 뒤 이 시간(초) 동안, 이만큼(라디안, 약 23°) 안쪽으로 기운 것만
+  const MU_PAIR = 0.55;      // 글자끼리 마찰 (높을수록 얹은 글자가 덜 미끄러져 탑 쌓기 쉬움)
   const E = 0.04;            // 바닥에서 튐 (거의 안 튐)
   const E_PAIR = 0.22;       // 다른 글자끼리 부딪힐 때 튐 (쨍)
   const K = 110, C = 17;     // 손과 잡은 자리 사이 용수철 (낮을수록 늦게 따라옴 = 무거움, C 가 크면 덜 출렁임)
@@ -739,7 +741,7 @@
       b.w += (tq / I) * dt;
       b.vx *= Math.exp(-0.15 * dt);
       b.vy *= Math.exp(-0.15 * dt);
-      b.w *= Math.exp(-(grab && grab.b === b ? 0.7 : 0.25) * dt);
+      b.w *= Math.exp(-(grab && grab.b === b ? 2.5 : 0.25) * dt); // 든 채로는 흔들림이 빨리 잦아듦 (탑 위에 얹기 쉽게)
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.a += b.w * dt;
@@ -799,7 +801,7 @@
       const [vx, vy] = relVel(c);
       const vn = vx * c.nx + vy * c.ny;
       if (c.pair) {
-        c.bias = vn < -0.06 * H ? -E_PAIR * vn : 0;
+        c.bias = vn < -0.2 * H ? -E_PAIR * vn : 0; // 살며시 얹을 땐 안 튐 (세게 부딪힐 때만 쨍 하고 튕김)
         if (!pairs[c.key] || -vn > pairs[c.key].v) pairs[c.key] = { v: -vn, c };
       } else {
         c.bias = vn < -0.06 * H ? -E * vn : 0;
@@ -862,7 +864,7 @@
         const vt = vx * tx + vy * ty;
         let djt = -vt / kEff(c, tx, ty);
         const t0 = c.jt;
-        const mu = c.pair ? 0.25 : MU;
+        const mu = c.pair ? MU_PAIR : MU;
         c.jt = clamp(t0 + djt, -mu * c.jn, mu * c.jn);
         djt = c.jt - t0;
         applyJ(c, djt * tx, djt * ty);
@@ -958,10 +960,18 @@
     // 가만히 놓여 있으면 멈춤 (떨림 방지). 탑 위에 얹힌 글자는 더 오래·더 가만히 있어야 멈춤 (아슬아슬하면 넘어가게)
     for (const b of bodies) {
       const held = (grab && grab.b === b) || (b === focus && (keys.left || keys.right));
+      // 얹을 때 똑바로 세우기: 다른 글자 위에 얹힌 뒤 잠깐(UPRIGHT_T 초) 동안, 조금(UPRIGHT_MAX 안쪽) 기운 글자는 천천히 바로 섬.
+      // 크게 기운 것 · 세게 떨어진 것 · 손에 든 것은 그대로 (넘어갈 건 넘어가게). 오래 하지 않음 (끼어서 못 서면 떨지 않게)
+      if (b.onBody && !held && !b.sleep && !b.shape.members) {
+        b.uprightT = (b.uprightT || 0) + dt;
+        const err = Math.atan2(Math.sin(b.a), Math.cos(b.a));
+        if (b.uprightT < UPRIGHT_T && Math.abs(err) < UPRIGHT_MAX && Math.hypot(b.vx, b.vy) < 0.25 * H)
+          b.w += (-err * 5 - b.w) * (1 - Math.exp(-8 * dt));
+      } else if (held || b.onFloor) b.uprightT = 0; // 새로 들거나 바닥에 내려오면 다시 (닿음이 잠깐 끊긴 건 이어서 셈)
       const v = Math.hypot(b.vx, b.vy), w = Math.abs(b.w);
       let wait = -1;
       if (b.onFloor && v < 0.012 * H && w < 0.04) wait = 0.25;
-      else if (b.onBody && v < 0.008 * H && w < 0.025) wait = 0.5;
+      else if (b.onBody && v < 0.012 * H && w < 0.04) wait = 0.3;
       if (b.sleep) b.restT = wait > 0 ? b.restT : 0;
       else if (!held && wait > 0) {
         b.restT += dt;
@@ -1629,6 +1639,8 @@
     grab.b.armed = true; // 놓은 뒤 처음 바닥에 닿기 전까지는 손으로 부딪힌 것 (병서)
     // 아래로 휘두르며 놓으면 내리꽂은 것 (내려찍기). 가만히 놓아 떨어뜨린 것은 아님
     if (grab.b.vy > SLAM * vNeed()) grab.b.slam = true;
+    // 살며시 놓으면(손이 거의 멈춤) 남은 흔들림을 거의 없앰 → 얹은 자리에서 덜 기울어짐
+    if (Math.hypot(grab.b.vx, grab.b.vy) < 0.15 * H) grab.b.w *= 0.2;
     grab = null;
     canvas.style.cursor = 'grab';
   };
