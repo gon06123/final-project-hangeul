@@ -463,7 +463,7 @@
   // 바닥에서 화면 위 끝까지 = 크기 1 인 ㅅ 약 3.6 개 높이 (보통 4 개 안팎을 쌓아야 닿음).
   // 탑이 높아질수록 화면 위 끝에 가는 선이 점점 진해짐 (얼마나 남았나)
   const GOAL_Y = () => 0.015 * H;  // 탑 윗끝이 여기까지 오면 닿은 것
-  const goal = { done: false, doneT: -9, near: 0 }; // near: 0~1 위 끝 선의 진하기 (부드럽게 따라감)
+  const goal = { done: false, doneT: -9, near: 0, dropT: Infinity }; // dropT: 이 뒤로 남은 글자가 없으면 새 ㅅ // near: 0~1 위 끝 선의 진하기 (부드럽게 따라감)
   const timers = [];         // 끝 장면 차례 { t, fn }
   const later = (d, fn) => timers.push({ t: now + d, fn });
   // 탑 윗끝 (손에 든 것 · 아직 움직이는 것은 빼고, 가만히 놓인 글자 중 가장 높은 끝)
@@ -609,8 +609,8 @@
     if (!reduce) shake = { a: 5 * uu, t: now };
     freeze = reduce ? 0 : 0.1;
     const members = towerOf(top);
-    // 탑을 다 쌓으면 다 굳은 뒤 새 ㅅ 하나가 떨어짐 (계속 가지고 놀 수 있게)
-    const dropAfter = (d) => { spawnAt.push(now + d); spawnAt.sort((a, b) => a - b); };
+    // 탑을 다 쌓으면 다 굳은 뒤부터, 굳은 탑 말고 남은 글자가 0 개가 되는 순간 새 ㅅ 하나가 떨어짐 (frame 에서 살핌)
+    const dropAfter = (d) => { goal.dropT = now + d; };
     if (members.length < 2) { ringSound(1); dropAfter(1.2); return; }
     const g = fuse(members);
     const s1 = sc(g);
@@ -1585,6 +1585,8 @@
       }
       for (let i = timers.length - 1; i >= 0; i--) if (now >= timers[i].t) timers.splice(i, 1)[0].fn();
       while (spawnAt.length && now >= spawnAt[0]) { spawnAt.shift(); spawn(); }
+      // 탑을 굳힌 뒤: 굳은 탑 말고 글자가 하나도 없으면 (다른 까닭으로 떨어질 ㅅ 도 없으면) 새 ㅅ 하나
+      if (goal.done && now >= goal.dropT && !spawnAt.length && !bodies.some((b) => !b.shape.members)) spawn();
     } else now += dt;
     updateSparks(dt);
     if (scrapeGain) {
@@ -1710,7 +1712,7 @@
     spawnAt = [];
     bodies = [];
     timers.length = 0;
-    Object.assign(goal, { done: false, doneT: -9, near: 0 });
+    Object.assign(goal, { done: false, doneT: -9, near: 0, dropT: Infinity });
     lastInput = now; touched = false; // 처음처럼: 글자가 떨어져 자리 잡으면 곧 안내
     Object.assign(guide, { a: 0, i: -1, t0: 0, sc: null, told: false, shown: null });
     if (!shapes['ㅅ']) buildShapes();
