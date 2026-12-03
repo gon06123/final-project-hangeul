@@ -9,27 +9,43 @@
   // [선택자, 영어] — 영어가 문자열이면 맞는 요소 모두에, 배열이면 차례대로 하나씩
   const EN = [
     // 나무·연못 화면 왼쪽 설명
+    ['.side-info[data-scene="tree"] .el-sound', 'Molar sound · ㄱ → ㅋ · variant ㆁ'],
+    ['.side-info[data-scene="pond"] .el-sound', 'Throat sound · ㅇ → ㆆ → ㅎ'],
     ['.side-info[data-scene="tree"] .el-name', '<span class="el-hanja">木</span>Wood'],
     ['.side-info[data-scene="tree"] .el-sense', 'Growth · Reaching out'],
     ['.side-info[data-scene="pond"] .el-name', '<span class="el-hanja">水</span>Water'],
     ['.side-info[data-scene="pond"] .el-sense', 'Flow · Condensing'],
+    ['.side-info[data-scene="metal"] .el-name', '<span class="el-hanja">金</span>Metal'],
+    ['.side-info[data-scene="metal"] .el-sense', 'Firmness · Sharpness'],
+    ['.side-info[data-scene="metal"] .el-sound', 'Tooth sound · ㅅ → ㅈ → ㅊ · variant ㅿ'],
     ['.rule[data-rule="가획"] .rule-name', 'Adding strokes'],
     ['.rule[data-rule="병서"] .rule-name', 'Doubling'],
-    ['.rule[data-rule="통함"] .rule-name', 'Passage'],
+    ['.rule[data-rule="이체"] .rule-name', 'Variant form'],
+    ['.rule[data-rule="손맛"] .rule-name', 'Stack to the sky'],
+    ['.rule[data-rule="끝"] .rule-name', 'The metal sets'],
+    // 차례: 나무(4) → 연못(2) → 쇠(5) (index.html 의 차례)
     ['.rule-desc', [
       'Add a stroke to a basic letter, and its sound grows stronger.',
       'Write the same letter side by side to mark a tense sound.',
-      'Each added stroke makes the throat sound stronger — and the ripples reach farther.',
-      'Write the same letter side by side, and a double ripple spreads.',
-      'A ripple makes buds bloom and sets floating letters ringing. The larger the bud, the firmer it is, and the stronger the ripple it needs. Bloom them all, and the pond flows as one.',
+      'A letter made in a different shape instead of following the order of added strokes. There are three: ㆁ, ㄹ and ㅿ.',
+      'ㆁ (old ieung) is made by closing the throat with the root of the tongue and sending the sound through the nose — a molar sound, like ㄱ. That is why it belongs with ㄱ. But because it sounds like ㅇ, it borrows the shape of ㅇ, modeled on the throat.',
+      'Add a stroke to a basic letter, and its sound grows stronger.',
+      'Write the same letter side by side to mark a tense sound.',
+      'Stack the metal letters until the top of the tower touches the top of the screen. Lift one high and slam it down, crash two of the same letter together, or scrape one along the floor for a long time to change the metal — and each time, a new ㅅ falls.',
+      'Each time you lift a letter high and slam it onto the floor, a stroke grows. More strokes make it heavier, and its sound stronger.',
+      'Write the same letter side by side to mark a tense sound. Crash two of the same letter together hard and they join; different letters bounce apart.',
+      'A letter made by changing the shape instead of adding a stroke. Like a ㅅ heated until it softens, ㅿ (half-sibilant) is a softer sound than ㅅ.',
+      '“The teeth are hard and cut, so they are metal (金).” The tooth sound ㅅ is made against the hard teeth, so it belongs to metal among the five elements.',
     ]],
     ['.rule-note', [
+      'After the 16th century ㆁ merged into ㅇ; today it lives on only as the sound of ㅇ at the end of a syllable.',
       'ㆆ (yeorin hieut) was one of the 17 initial consonants of Hunminjeongeum, but it disappeared after the 15th century and is no longer used.',
       'In Hunminjeongeum, ㆅ was the initial sound of 洪 (hong), but it disappeared after the 15th century and is no longer used.',
+      'ㅿ fell out of use after the 16th century.',
     ]],
 
     // 원판 맨 위 칸의 오행 설명
-    ['.element .el-eyebrow', 'Yin-Yang &amp; Five Elements 陰陽五行'],
+    ['.penta-eyebrow', 'Yin-Yang &amp; Five Elements 陰陽五行'],
     ['.element .el-name', [
       '<span class="el-hanja">木</span>Wood',
       '<span class="el-hanja">火</span>Fire',
@@ -44,12 +60,19 @@
       'Firmness · Sharpness',
       'Flow · Condensing',
     ]],
+    ['.element .el-why', [
+      'The molars are uneven and long, so they belong to wood',
+      'The tongue moves nimbly, so it belongs to fire',
+      'The lips are square and close together, so they belong to earth',
+      'The teeth are hard and cut, so they belong to metal',
+      'The throat is deep and moist, so it belongs to water',
+    ]],
     ['.element .el-meta', [
-      'Shaped after the root of the tongue · ㄱ → ㅋ',
-      'Shaped after the tongue · ㄴ → ㄷ → ㅌ',
-      'Shaped after the mouth · ㅁ → ㅂ → ㅍ',
-      'Shaped after the teeth · ㅅ → ㅈ → ㅊ',
-      'Shaped after the throat · ㅇ → ㆆ → ㅎ',
+      'Molar sound · ㄱ → ㅋ · variant ㆁ',
+      'Tongue sound · ㄴ → ㄷ → ㅌ · variant ㄹ',
+      'Lip sound · ㅁ → ㅂ → ㅍ',
+      'Tooth sound · ㅅ → ㅈ → ㅊ · variant ㅿ',
+      'Throat sound · ㅇ → ㆆ → ㅎ',
     ]],
 
     // About project 창: 그림
@@ -70,7 +93,8 @@
     ]],
     ['.about-copy', '© 2026 The Philosophy of Hangeul. All rights reserved.'],
 
-    // 처음 화면 소개
+    // 처음 화면 소개 (천·지·인 이름은 js/penta.js 가 먼저 만들어 둠)
+    ['.intro-cap', ['Sky', 'Earth', 'Human']],
     ['.intro-title', 'The Philosophy of Hangeul'],
     ['.intro-desc', [
       'Consonants are shaped after the organs that make each sound; vowels, after heaven, earth and humankind.',
@@ -89,17 +113,43 @@
     });
   });
 
+  /* 말을 바꿀 때의 모션: 글이 조용히 옅어졌다가(OUT), 바뀐 글이 천천히 차오름(IN). 흐림 없이 투명도만.
+     한쪽 끝 값만 주어 지금 보이는 상태(투명도 등)에서 시작·복귀하므로, 숨어 있던 글이 번쩍이지 않음.
+     처음 불러올 때와 '동작 줄이기' 설정에서는 바로 바꿈 */
+  const OUT = 200, IN = 450;
+  const HIDE = { opacity: 0 };
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let anims = [], timer = 0;
+
   let lang = 'ko';
   function apply(next, announce) {
     lang = next === 'en' ? 'en' : 'ko';
     root.lang = lang;
     root.dataset.lang = lang;
     document.title = TITLE[lang];
-    slots.forEach((s) => { s.el.innerHTML = s[lang]; });
     menu.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.lang === lang)));
     try { localStorage.setItem('lang', lang); } catch (_) {}
-    document.dispatchEvent(new CustomEvent('langchange', { detail: { lang } }));
     if (announce && live) live.textContent = lang === 'en' ? 'Language: English' : '언어: 한국어';
+
+    const swap = () => {
+      slots.forEach((s) => { s.el.innerHTML = s[lang]; });
+      document.dispatchEvent(new CustomEvent('langchange', { detail: { lang } }));
+    };
+    clearTimeout(timer);
+    if (!announce || reduceMotion.matches || !Element.prototype.animate) {
+      anims.forEach((a) => a.cancel()); anims = [];
+      swap();
+      return;
+    }
+    const prev = anims;
+    anims = slots.map((s) => s.el.animate([HIDE], { duration: OUT, easing: 'ease-out', fill: 'forwards' }));
+    prev.forEach((a) => a.cancel());
+    timer = setTimeout(() => {
+      swap();
+      const outs = anims;
+      anims = slots.map((s) => s.el.animate([{ ...HIDE, offset: 0 }], { duration: IN, easing: 'ease-in-out' }));
+      outs.forEach((a) => a.cancel());
+    }, OUT);
   }
 
   /* ---------- Language 버튼과 작은 창 (Share 창과 같은 동작) ---------- */

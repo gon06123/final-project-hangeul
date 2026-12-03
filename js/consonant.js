@@ -7,8 +7,10 @@
    세대 물결: ㄱ 하나를 손으로 바꾸면, 같은 높이(세대)의 다른 ㄱ 들도 그 자리에서부터 옆으로 번지며 저절로 바뀐다.
    손으로 고른 글자를 70% 정도 따르고 30% 는 다른 글자가 된다(ㄲ 자리가 없으면 ㅋ). 그래서 한 층에 한 번씩,
    맨 아래부터 꼭대기까지 일곱 번이면 나무가 다 찬다. 위층에 새로 돋은 ㄱ 은 다시 손으로 바꿔 줘야 한다.
-   더 바꿀 ㄱ 이 없으면 빈 곳을 눌러 끝의 ㅋ 들을 낙엽처럼 떨어뜨리고 다시 ㄱ 으로 돌아간다.
-   키보드: 다 자란 뒤 Space/Enter 는 낙엽. */
+   더 바꿀 ㄱ 이 없을 때 빈 곳을 누르면 가지 끝마다 열매 ㆁ 이 맺힌다 (이체: ㄱ 과 같은 어금닛소리지만 ㅇ 의 모양을
+   빌린 글자라, ㄱ 에서 자라지 않고 열매로 맺힘. 꼭지가 열매 꼭지). 한 번 더 누르면 열매가 똑똑 떨어져 땅에서 한 번 통 튀고
+   화면 아래로 떨어져 나가며, 끝의 ㅋ 들은 낙엽처럼 떨어지고 다시 ㄱ 으로 돌아간다.
+   키보드: 다 자란 뒤 Space/Enter 는 누르기와 같음. */
 (() => {
   const canvas = document.getElementById('tree');
   const ctx = canvas.getContext('2d');
@@ -291,11 +293,134 @@
     return !left;
   }
 
+  /* ---------- 다 자란 뒤 한 번 더 누르면: 가지 끝마다 열매 ㆁ (이체) ---------- */
+  // 열매 모양 — 글자 크기 = 1, 원점 = 동그라미 가운데. 동그라미 위에 짧은 꼭지 (높이 합 1)
+  const FR = 0.38;         // 동그라미 바깥 반지름
+  const STEM = 0.24;       // 꼭지 길이
+  const FRUIT_LW = 0.09;   // 동그라미 굵기 (가지 글자보다 가늘게)
+  const FRUIT_TW = 0.08;   // 꼭지 굵기
+  const MAX_FRUITS = 6;    // 한 번에 맺히는 열매 수
+  const RIPEN = reduce ? 300 : 1100; // 열매 하나가 맺히는 시간(ms)
+  const FRUIT_G = 0.0016;  // 떨어질 때 중력 (설계 단위/ms²)
+  const fruits = [];       // { cx, cy, s, start, top, drop, vx, vy, rot, spin, bounced }
+
+  function fruitBox(cx, cy, s) {
+    return { x0: cx - FR * s, x1: cx + FR * s, y0: cy - (FR + STEM) * s, y1: cy + FR * s };
+  }
+  const hanging = () => fruits.filter((f) => !f.drop);
+
+  // 열매 자리: 맨 꼭대기 층(가장 높은 세대) 글자 위에만, 가로로 고르게 퍼지게, 가로획 위에 글자·다른 열매와 겹치지 않게 얹음 (끝 글자보다 조금 크게).
+  // 맺히는 때는 하나씩 톡톡 엇갈림. 하나도 자리가 없으면 맨 위 끝에 작게 하나
+  function placeFruits(now) {
+    const top = [];
+    each(root, (n) => { if (!n.dropped && n.end === Infinity && n.gen === gen) top.push(n); }); // 맨 꼭대기 층 글자에만
+    // 왼쪽부터 채우면 한쪽에만 열리므로, 가로로 고르게 떨어진 글자부터 차례로 시도 (나머지는 그 뒤에 섞어서)
+    top.sort((a, b) => a.x - b.x);
+    const nodes = [];
+    const k = Math.min(MAX_FRUITS, top.length);
+    for (let i = 0; i < k; i++) {
+      const n = top[k > 1 ? Math.round((i * (top.length - 1)) / (k - 1)) : Math.floor(top.length / 2)];
+      if (!nodes.includes(n)) nodes.push(n);
+    }
+    nodes.push(...top.filter((n) => !nodes.includes(n)).sort(() => rand() - 0.5));
+    const make = (n, u, s) => {
+      const top = n.y - n.s;
+      return { cx: n.x + n.d * u * n.s, cy: top - FR * s, s, top, start: 0, drop: 0, vx: 0, vy: 0, rot: 0, spin: 0, bounced: false };
+    };
+    const clear = (b, m) => fruits.every((o) => {
+      const q = fruitBox(o.cx, o.cy, o.s);
+      return b.x0 - m >= q.x1 || b.x1 + m <= q.x0 || b.y0 - m >= q.y1 || b.y1 + m <= q.y0;
+    });
+    for (const n of nodes) {
+      if (fruits.length >= MAX_FRUITS) break;
+      const armEnd = n.type === 'ㄲ' ? KK_ARM1 : ARM;
+      let put = null;
+      for (const size of [0.2, 0.15, 0.1]) {
+        const s = Math.max(n.s, ROOT * size);
+        for (const u of [armEnd * 0.5, armEnd * 0.3, armEnd * 0.8]) {
+          const f = make(n, u, s);
+          const b = fruitBox(f.cx, f.cy, s);
+          if (free(b, [n], s * 0.06) && clear(b, s * 0.1)) { put = f; break; }
+        }
+        if (put) break;
+      }
+      if (put) fruits.push(put);
+    }
+    if (!fruits.length) fruits.push(make(nodes[0], ARM * 0.5, nodes[0].s));
+    fruits.forEach((f, i) => { f.start = now + i * 220 + rand() * 80; });
+    growEnd = Math.max(growEnd, ...fruits.map((f) => f.start + RIPEN));
+  }
+
+  // 떨어지는 열매: 땅에 닿으면 나무 바깥쪽으로 한 번 통 튀고, 그 뒤에는 땅을 지나 화면 아래로 떨어져 나감
+  function stepFruits(now, dt) {
+    dt = Math.min(dt, 40);
+    for (let i = fruits.length - 1; i >= 0; i--) {
+      const f = fruits[i];
+      if (!f.drop || now < f.drop) continue;
+      f.vy += FRUIT_G * dt;
+      f.cx += f.vx * dt;
+      f.cy += f.vy * dt;
+      f.rot += f.spin * dt;
+      if (f.bounced || reduce) {
+        if (V.oy + (f.cy - FR * f.s) * V.U > H) fruits.splice(i, 1); // 화면 아래로 다 나감
+        continue;
+      }
+      const floor = -FR * f.s; // 동그라미 아래가 땅(y = 0)에 닿는 높이
+      if (f.cy < floor) continue;
+      f.cy = floor;
+      f.bounced = true;
+      f.vy = -Math.min(f.vy * 0.4, 0.5);
+      f.vx = (Math.sign(f.cx - rootCenter()) || 1) * (0.05 + rand() * 0.05); // 나무 바깥쪽으로
+      f.spin = f.vx / (FR * f.s);
+    }
+  }
+
+  // 열매 하나 그리기 (화면 좌표의 동그라미 가운데 x, y)
+  function drawFruitAt(x, y, size, rot, p, col) {
+    const a = reduce ? 1 : easeOut(seg(p, 0, 0.6)); // 동그라미가 그어지는 정도
+    const b = reduce ? 1 : easeOut(seg(p, 0.5, 1)); // 꼭지가 돋는 정도
+    if (a <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(size, size);
+    ctx.strokeStyle = ctx.fillStyle = col;
+    ctx.lineWidth = FRUIT_LW;
+    ctx.beginPath();
+    ctx.arc(0, 0, FR - FRUIT_LW / 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * a);
+    ctx.stroke();
+    if (b > 0) ctx.fillRect(-FRUIT_TW / 2, -FR + 0.02 - STEM * b, FRUIT_TW, STEM * b);
+    ctx.restore();
+  }
+
+  function drawFruits(now) {
+    for (const f of fruits) {
+      const p = f.drop ? 1 : clamp01((now - f.start) / RIPEN);
+      if (p <= 0) continue;
+      let size = f.s, cy = f.cy, rot = f.rot;
+      if (!f.drop || now < f.drop) {
+        // 맺힐 때: 가지에 붙은 채 작게 돋아 살짝 튕기며 커짐. 다 익으면 가만히 흔들림
+        const k = reduce ? 1 : lerp(0.3, 1, easeOutBack(seg(p, 0, 0.8)));
+        size *= k;
+        cy = f.top - FR * size;
+        if (!reduce) rot = Math.sin(now * 0.0021 + f.cx * 0.05) * 0.07 * seg(p, 0.8, 1);
+      }
+      drawFruitAt(V.ox + f.cx * V.U, V.oy + cy * V.U, size * V.U, rot, p, color(0));
+    }
+  }
+
   /* ---------- 다 자란 뒤: 끝의 ㅋ 은 낙엽처럼 떨어지고, 나머지는 끝에서부터 시들어 ㄱ 으로 ---------- */
   const leaves = [];
 
   function fall(now) {
     stage = 'falling';
+    // 열매가 먼저 하나씩 똑똑 떨어짐 (덜 맺혔으면 다 맺힌 크기로)
+    hanging().forEach((f, i) => {
+      f.drop = now + i * 90 + rand() * 120;
+      f.start = Math.min(f.start, now - RIPEN);
+      f.vx = (rand() - 0.5) * 0.08;
+      f.spin = (rand() - 0.5) * 0.004;
+    });
     // 낙엽은 ㅋ 만. 중간에 멈춘 ㄲ 끝가지는 떨어지지 않고 나머지와 함께 시들어 들어감
     each(root, (n) => {
       if (!n.parent || n.children.length || n.type !== 'ㅋ') return;
@@ -338,7 +463,15 @@
       growEnd = 0;
       wasDone = false;
     }, rootBack - now + CONV + 60);
-    live.textContent = '끝의 ㅋ 들이 낙엽처럼 떨어지고 다시 ㄱ 으로 돌아갑니다.';
+    live.textContent = '열매 ㆁ 이 땅에 떨어지고, 끝의 ㅋ 들이 낙엽처럼 떨어져 다시 ㄱ 으로 돌아갑니다.';
+  }
+
+  // 다 자란 뒤 누름: 처음엔 가지 끝마다 열매 ㆁ 이 맺히고 (이체), 다 맺힌 뒤 한 번 더 누르면 열매와 낙엽이 떨어짐
+  function tapDone(now) {
+    if (hanging().length) { fall(now); return; }
+    placeFruits(now);
+    ruleHold = { name: '이체', until: now + 4000 }; // 왼쪽 설명이 이체로 (다른 쪽이 올 때까지 남음)
+    live.textContent = '가지 끝에 열매 ㆁ 이 맺혔습니다. ㆁ 은 ㄱ 과 같은 어금닛소리지만 ㅇ 의 모양을 빌린 이체 글자입니다. 한 번 더 누르면 열매와 끝의 ㅋ 들이 떨어집니다.';
   }
 
   /* ---------- 손동작 ---------- */
@@ -453,8 +586,8 @@
     const now = performance.now();
 
     if (g.dist < 6) {
-      // 그냥 누름: 다 자랐으면 낙엽
-      if (!cancelled && isComplete(now)) fall(now);
+      // 그냥 누름: 다 자랐으면 열매가 맺히고, 한 번 더 누르면 열매·낙엽
+      if (!cancelled && isComplete(now)) tapDone(now);
     } else {
       const first = g.pts[0];
       const last = g.pts[g.pts.length - 1];
@@ -488,7 +621,7 @@
   canvas.addEventListener('pointerup', (e) => finish(e, false));
   canvas.addEventListener('pointercancel', (e) => finish(e, true));
 
-  // 키보드: 다 자란 뒤 Space/Enter 는 낙엽 (ㅋ·ㄲ 은 획을 그어서만 만듦)
+  // 키보드: 다 자란 뒤 Space/Enter 는 누르기와 같음 — 열매, 그다음 낙엽 (ㅋ·ㄲ 은 획을 그어서만 만듦)
   window.addEventListener('keydown', (e) => {
     if (!treeOn()) return;
     lastInput = performance.now();
@@ -497,7 +630,7 @@
     if (e.key !== ' ' && e.key !== 'Enter') return;
     e.preventDefault();
     const now = performance.now();
-    if (isComplete(now)) fall(now);
+    if (isComplete(now)) tapDone(now);
   });
 
   /* ---------- 글자 그리기 (현재 좌표계: 글자 크기 1, +x 가 가로획 쪽) ---------- */
@@ -543,12 +676,13 @@
 
   function view(dt) {
     let x0 = Infinity, x1 = -Infinity, top = 0;
-    each(root, (n) => {
-      const b = box(n);
+    const add = (b) => {
       if (b.x0 < x0) x0 = b.x0;
       if (b.x1 > x1) x1 = b.x1;
       if (b.y0 < top) top = b.y0;
-    });
+    };
+    each(root, (n) => add(box(n)));
+    hanging().forEach((f) => add(fruitBox(f.cx, f.cy, f.s)));
     const oy = groundY();
     const space = room();
     const target = Math.max(0.25, Math.min(1, (oy - space.top) / (-top * base), (W - space.left - 48) / ((x1 - x0) * base)));
@@ -804,6 +938,7 @@
       wasDone = false;
       leaves.length = 0;
       trails.length = 0;
+      fruits.length = 0;
       gesture = null;
       touched = false;
       breathFrom = performance.now() + 900; // 날아온 ㄱ 이 내려앉은 뒤부터 숨 쉬기
@@ -841,12 +976,15 @@
     const f = (v) => +v.toFixed(4);
     const nodes = [];
     each(root, (n) => { if (!n.dropped && life(n, now) > 0) nodes.push(n); });
+    // 가지에 맺힌 열매 (다 맺힌 모양으로)
+    const ripe = hanging().filter((q) => now >= q.start);
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const n of nodes) {
-      const b = box(n);
+    const add = (b) => {
       x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1);
       y0 = Math.min(y0, b.y0); y1 = Math.max(y1, b.y1);
-    }
+    };
+    nodes.forEach((n) => add(box(n)));
+    ripe.forEach((q) => add(fruitBox(q.cx, q.cy, q.s)));
     const pad = ROOT * 0.15;
     x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
     const vw = x1 - x0, vh = y1 - y0;
@@ -856,6 +994,11 @@
       const rects = letterRects(n.type, n.parent ? 0.06 : 0, n.conv ? n.conv.side : 1)
         .map(([x, y, w, h]) => `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`).join('');
       return `  <g fill="${color(shadeTarget(n))}" transform="translate(${f(n.x)} ${f(n.y)}) scale(${f(n.d * n.s)} ${f(n.s)})">${rects}</g>`;
+    });
+    ripe.forEach((q) => {
+      groups.push(`  <g fill="${color(0)}" stroke="${color(0)}" transform="translate(${f(q.cx)} ${f(q.cy)}) scale(${f(q.s)})">`
+        + `<circle cx="0" cy="0" r="${f(FR - FRUIT_LW / 2)}" fill="none" stroke-width="${f(FRUIT_LW)}"/>`
+        + `<rect x="${f(-FRUIT_TW / 2)}" y="${f(-FR + 0.02 - STEM)}" width="${f(FRUIT_TW)}" height="${f(STEM)}" stroke="none"/></g>`);
     });
     return [
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(x0)} ${f(y0)} ${f(vw)} ${f(vh)}" width="${Math.round(vw * 2)}" height="${Math.round(vh * 2)}">`,
@@ -886,6 +1029,7 @@
 
     const done = treeOn() && isComplete(now);
     if (done && !wasDone) doneAt = now;
+    stepFruits(now, dt);
     leafCue = done && !reduce ? now - doneAt : -1; // 다 자라자마자 끝의 ㅋ 들이 살랑이기 시작 (손을 움직여도 계속)
 
     // 끝 가지부터 그려서, 부모 가로획이 이음새를 덮게
@@ -897,12 +1041,13 @@
       all.push(n);
     });
     all.sort((a, b) => b.gen - a.gen).forEach((n) => drawNode(n, now));
+    drawFruits(now);
     drawTrails(now);
     drawLeaves(now);
     drawGuide(now, dt);
     updateRules(now);
 
-    if (done && !wasDone) live.textContent = '나무가 다 자랐습니다. 빈 곳을 누르면 끝의 ㅋ 들이 낙엽처럼 떨어집니다.';
+    if (done && !wasDone && !hanging().length) live.textContent = '나무가 다 자랐습니다. 빈 곳을 누르면 가지 끝에 열매가 맺힙니다.';
     wasDone = done;
 
     requestAnimationFrame(frame);

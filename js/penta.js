@@ -3,12 +3,14 @@
    원판을 돌려 맨 위로 온 칸이 고른 칸: 끌어서 돌리기, 마우스 휠, 좌우 방향키, 옆 칸을 누르면 그 칸이 위로.
    ㄱ 이 맨 위에 있을 때 누르면(또는 Enter) 그 ㄱ 이 화면 아래로 날아가 나무의 뿌리가 되고 ㄱ 나무가 시작된다.
    ㅇ 이 맨 위에 있을 때 누르면 원판이 스르르 사라지고 ㅇ 연못이 나타나 수면에 첫 파문이 퍼진다 (js/pond.js).
-   나머지 칸은 아직 비워 둠(글자만 옅게). 왼쪽 위 돌아가기(←) 버튼이나 Esc 로 돌아온다. */
+   ㅅ 이 맨 위에 있을 때 누르면 원판이 사라지고, 원판의 ㅅ 이 그 자리에서 쇠 글자가 되어 떨어진 뒤 위에서 ㅅ 하나가 더 떨어진다 (js/metal-1.js).
+   나머지 칸(ㄴ ㅁ)은 아직 비워 둠(글자만 옅게). ㄴ 불꽃은 fire-test-1.html · fire-test-2.html 에서 따로 작업 중. 왼쪽 위 돌아가기(←) 버튼이나 Esc 로 돌아온다. */
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tree = window.hangulTree;
   const pond = window.hangulPond;
+  const metal = window.hangulMetal;
 
   const body = document.body;
   const penta = document.getElementById('penta');
@@ -24,11 +26,12 @@
   const STEP = 72;      // 한 칸 = 72°
   const CELLS = [
     { ch: 'ㄱ', open: true, scene: 'tree', name: 'ㄱ 나무' },
-    { ch: 'ㄴ' },
+    { ch: 'ㄴ' }, // ㄴ 불꽃은 fire-test-1.html · fire-test-2.html 에서 따로 작업 중
     { ch: 'ㅁ' },
-    { ch: 'ㅅ' },
+    { ch: 'ㅅ', open: true, scene: 'metal', name: 'ㅅ 쇠' },
     { ch: 'ㅇ', open: true, scene: 'pond', name: 'ㅇ 연못' },
   ];
+  const METAL = 3; // ㅅ 칸
   const POND = 4; // ㅇ 칸
 
   const el = (tag, attrs = {}) => {
@@ -93,6 +96,7 @@
 
   // 캔버스로 글꼴의 실제 잉크 범위를 재서 글자마다 가운데·크기를 맞춤 (글꼴을 다 받은 뒤 다시)
   let fitK = 0.01;
+  let inkBox = {}; // 글자마다 잉크 범위 (글꼴 px): 쇠 화면으로 넘어갈 때 ㅅ 크기를 잴 때 씀
   function fitLetters() {
     const c = document.createElement('canvas').getContext('2d');
     c.font = `600 ${FONT_PX}px ${getComputedStyle(body).fontFamily}`;
@@ -109,6 +113,7 @@
       hMax = Math.max(hMax, box[ch].h);
     }
     if (!hMax) return;
+    inkBox = box;
     fitK = 1 / hMax;
     for (const { node, ch } of glyphs) {
       node.setAttribute('transform', `scale(${fitK}) translate(${-box[ch].cx} ${-box[ch].cy})`);
@@ -157,7 +162,7 @@
   svg.setAttribute('tabindex', '0');
   svg.setAttribute('role', 'group');
   svg.setAttribute('aria-roledescription', '원판');
-  svg.setAttribute('aria-label', '자음 원판. 좌우 방향키로 돌리고, ㄱ 이 맨 위에 오면 Enter 로 ㄱ 나무를, ㅇ 이 맨 위에 오면 ㅇ 연못을 엽니다.');
+  svg.setAttribute('aria-label', '자음 원판. 좌우 방향키로 돌리고, ㄱ 이 맨 위에 오면 Enter 로 ㄱ 나무를, ㅅ 이 맨 위에 오면 ㅅ 쇠를, ㅇ 이 맨 위에 오면 ㅇ 연못을 엽니다.');
 
   const openCell = cells[0];
   const openGlyph = openCell.querySelector('.glyph-ref'); // 날아갈 ㄱ 의 자리 (세로획 아래 가운데가 원점)
@@ -350,6 +355,27 @@
   }
 
   // 칸 안 ㄱ 의 화면 위치: 세로획 아래 가운데 (x, y), 글자 크기 s(px)
+  // 칸 k 의 글자가 지금 화면에 놓인 자리: 잉크 가운데 (x, y), 잉크 높이 h (px), 기울기 a (라디안)
+  function cellInk(k) {
+    const L = cells[k].querySelector('.letter');
+    const g = L.getScreenCTM();
+    const gl = cells[k].querySelector('.glyph');
+    const t = gl.getScreenCTM();
+    const b = inkBox[CELLS[k].ch];
+    let x = g.e, y = g.f, h = b ? b.h * Math.hypot(t.a, t.b) : 0;
+    // 마우스를 올리면 글자가 css 로 커져 있음(.letter scale) — getScreenCTM 에는 안 들어가므로 실제 보이는 크기로 맞춤
+    const r = gl.getBoundingClientRect(), bb = gl.getBBox();
+    const sy = Math.hypot(t.c, t.d), sx = Math.hypot(t.a, t.b);
+    const want = Math.max(bb.width * sx, bb.height * sy); // css 확대 없을 때의 글자 칸 크기 (px)
+    const f = want > 0 ? Math.max(r.width, r.height) / want : 1;
+    if (f > 1.001 || f < 0.999) {
+      const p = new DOMPoint(bb.x + bb.width / 2, bb.y + bb.height / 2).matrixTransform(t); // 확대 중심 (글자 칸 가운데)
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      x = cx + (x - p.x) * f; y = cy + (y - p.y) * f; h *= f;
+    }
+    return { x, y, h, a: Math.atan2(g.b, g.a) };
+  }
+
   function cellGlyph() {
     const m = openGlyph.getScreenCTM();
     return { x: m.e, y: m.f, s: Math.hypot(m.a, m.b), shade: 0 };
@@ -381,15 +407,17 @@
   }
 
   /* ---------- 화면 바꾸기 ---------- */
-  const SCENES = ['tree', 'pond'];
+  const SCENES = ['tree', 'pond', 'metal'];
   let view = SCENES.includes(body.dataset.view) ? body.dataset.view : 'penta';
   let busy = false;
   let pushed = false;
 
-  // 화면마다: 칸 번호, 되돌리기. 나무만 ㄱ 이 칸 ↔ 뿌리 사이를 날고(cellAt·at), 연못은 화면만 스르르 바뀜
+  // 화면마다: 칸 번호, 되돌리기. 나무만 ㄱ 이 칸 ↔ 뿌리 사이를 날고(cellAt·at), 연못 · 쇠는 화면이 바로 바뀜
   const SCENE = {
     tree: { k: 0, cellAt: cellGlyph, at: () => tree.rootGlyph(), reset: () => tree.reset() },
     pond: { k: POND, reset: () => pond.reset(), landed: () => pond.land() },
+    // 쇠: 원판의 ㅅ 이 그 자리·크기 그대로 쇠 화면의 글자가 되어 떨어짐 (from), 이어서 위에서 ㅅ 하나 더
+    metal: { k: METAL, from: () => cellInk(METAL), reset: (f) => metal.reset(f), landed: () => metal.land() },
   };
 
   function enter(scene, push) {
@@ -398,9 +426,10 @@
     busy = true;
     if (push) { history.pushState({ view: scene }, '', `#${scene}`); pushed = true; }
     turnTo(S.k, true); // 바로 그 칸을 위로 (앞으로 가기로 들어올 때 다른 칸이 위여도 그 칸에서 시작하게)
-    S.reset();
+    S.reset(S.from ? S.from() : undefined);
+    if (S.from) cells[S.k].classList.add('is-flying'); // 원판의 글자는 숨김 (같은 자리에서 쇠 화면 글자가 이어받음)
     penta.classList.add('is-dim'); // 원판은 사라짐 (나무: 바탕만 남은 채 ㄱ 이 날아감)
-    // 연못: 날아가는 글자 없이 바로 연못 화면으로 (연못이 스르르 나타나며 수면에 첫 파문)
+    // 연못 · 쇠: 날아가는 글자 없이 바로 그 화면으로 (연못: 스르르 나타나며 첫 파문 / 쇠: 원판의 ㅅ 이 그 자리에서 떨어짐)
     if (!S.cellAt) {
       view = scene;
       body.dataset.view = scene;
@@ -427,8 +456,9 @@
     view = 'penta';
     body.dataset.view = 'penta';
     penta.classList.remove('is-dim'); // 원판이 다시 나타남
-    // 연못: 바로 원판으로. 연못은 글자·꽃이 남은 채 스르르 사라진 뒤에 비움 (css 의 #pond 사라지는 시간 0.9초)
+    // 연못 · 쇠: 바로 원판으로. 화면은 그대로 남은 채 스르르 사라진 뒤에 비움 (css 의 #pond · #metal 사라지는 시간 0.9초)
     if (!S.cellAt) {
+      cells[S.k].classList.remove('is-flying');
       setTimeout(() => { if (view === 'penta') S.reset(); }, 1000);
       busy = false;
       svg.focus({ preventScroll: true });
@@ -468,12 +498,12 @@
     else if (s) enter(s, false);
   });
 
-  // 주소가 #tree·#pond 로 열리면 바로 그 화면
+  // 주소가 #tree·#pond·#metal 로 열리면 바로 그 화면
   if (hashScene()) {
     view = hashScene();
     body.dataset.view = view;
     penta.classList.add('is-dim');
-    if (view === 'pond') requestAnimationFrame(() => pond.land());
+    if (SCENE[view].landed) requestAnimationFrame(() => SCENE[view].landed());
   }
 
   /* ---------- 처음 들어오면: 프로젝트 소개 ----------
@@ -598,19 +628,44 @@
       });
       drawFlyers(0);
 
-      const DUR = reduce ? 1 : 1100;
+      // 다섯 자음: 원판 중심을 축으로 원 둘레를 따라 시계 방향으로 미끄러져 제자리로.
+      // 한 줄(왼→오 = ㄱ ㄴ ㅁ ㅅ ㅇ)이 원판 위 차례와 같아서, 부채가 펼쳐지듯 서로 엇갈리지 않음
+      // (ㄱ 은 조금, ㅇ 은 오른쪽으로 나가 원판 뒤를 돌아 왼쪽에서 들어옴)
+      const sr = svg.getBoundingClientRect();
+      const disc = { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 };
+      const deg = (x, y) => (Math.atan2(y - disc.y, x - disc.x) * 180) / Math.PI;
+      const orbit = letters.map((l, i) => {
+        const a = l.from;
+        const b = targets[i];
+        const a0 = deg(a.x, a.y);
+        let d = norm(deg(b.x, b.y) - a0);  // 시계 방향으로 가는 각
+        if (d > 330) d -= 360;             // 아주 조금 거꾸로면 그냥 거꾸로
+        return {
+          a0, a1: a0 + d,
+          r0: Math.hypot(a.x - disc.x, a.y - disc.y),
+          r1: Math.hypot(b.x - disc.x, b.y - disc.y),
+        };
+      });
+
+      const DUR = reduce ? 1 : 1600;   // 자음
+      const V_DUR = reduce ? 1 : 1100; // 하늘·사람
+      const clamp01 = (v) => Math.max(0, Math.min(1, v));
       const t0 = performance.now();
       const step = (now) => {
-        const q = easeInOut(Math.min(1, (now - t0) / DUR));
-        drawFlyers(q);
+        const t = clamp01((now - t0) / DUR);
+        drawFlyers(easeInOut(clamp01((now - t0) / V_DUR)));
+        const q = easeInOut(t);
         letters.forEach((l, i) => {
-          const a = l.from;
-          const b = targets[i];
+          const o = orbit[i];
+          const ang = lerp(o.a0, o.a1, q);
+          const [dx, dy] = at(ang, lerp(o.r0, o.r1, q));
+          // 처음엔 똑바로 서 있다가, 원 바깥을 향하는 기울기로 점점 맞춰 감
+          const r = ang + 90 - (o.a0 + 90) * (1 - q);
           l.outer.setAttribute('transform',
-            `translate(${lerp(a.x, b.x, q)} ${lerp(a.y, b.y, q)}) rotate(${lerp(0, b.r, q)}) scale(${lerp(a.s, b.s, q)})`);
-          l.outer.style.opacity = lerp(1, b.o, q);
+            `translate(${disc.x + dx} ${disc.y + dy}) rotate(${r}) scale(${lerp(l.from.s, targets[i].s, q)})`);
+          l.outer.style.opacity = lerp(1, targets[i].o, q);
         });
-        if (q < 1) { requestAnimationFrame(step); return; }
+        if (t < 1) { requestAnimationFrame(step); return; }
         // 내려앉음: 원판 글자·음양 버튼으로 바꿔치기 (소개가 없어지면 음양 버튼이 보임, css)
         penta.classList.remove('is-intro');
         window.removeEventListener('resize', introLayout);
@@ -623,6 +678,8 @@
 
     function onKey(e) {
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Escape') return;
+      // 아래 About project · Share · Language 를 쓰는 중이면 그쪽 키로 둠 (창 닫기 Esc 등)
+      if (document.querySelector('dialog[open]') || e.target.closest?.('.main-links')) return;
       e.preventDefault();
       e.stopPropagation();
       leave();

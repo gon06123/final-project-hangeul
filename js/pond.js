@@ -11,13 +11,16 @@
    · ㅎ 을 다른 ㅎ 가까이 떨어뜨리면 둘이 끌려가 나란히 붙어 ㆅ (병서) — 두 겹 파문
    · 따라 울림: 파문이 떠 있는 글자에 닿으면 그 글자도 제 세기로 다시 울림 → 징검다리처럼 번짐
      (한 번의 울림 안에서 같은 글자는 한 번만 울림 → 어떤 울림이든 끝이 있음)
-   · 떠 있는 글자를 톡 누르면 그 글자가 다시 울림 (떨어뜨린 횟수에 들지 않음)
-   · 수련 봉오리: 연못 곳곳(임의 자리)에 일곱 송이가 하나씩 톡 솟음. 파문이 닿으면 꽃이 피고,
+   · 떠 있는 글자를 톡 누르면 그 글자가 다시 울림
+   · 수련 봉오리: 일곱 송이가 2~3 무리로 모여 하나씩 톡 솟음 (무리마다 꽃 없는 옅은 잎이 촘촘히 둘러쌈). 파문이 닿으면 꽃이 피고,
      피면서 작은 파문을 냄 (글자만 울림, 봉오리는 못 피움)
      봉오리 크기 = 단단함: 작고 여린 셋은 아무 파문, 중간 둘은 ㆆ 이상, 큰 둘은 ㅎ 이상이라야 핌.
      약한 파문이 닿으면 떨기만 함. 따라 울린 글자의 파문도 그 글자의 세기를 가짐
+     글자를 수련 위에 놓으면 수련이 글자 반대쪽으로 밀려남 (밀린 수련끼리도 서로 밀어냄)
    · 통함: 봉오리가 모두 피면 꽃들이 함께 울림. 그 뒤 빈 곳을 누르면 물살에 글자와 꽃이 떠내려가고 새 봉오리가 솟음
-   · 소리(살짝): ㅇ 은 낮고 둥근 물방울, ㆆ 은 더 또렷하게, ㅎ 은 숨소리가 섞임. 꽃이 필 때마다 한 음씩 올라감
+   · 소리(살짝, 글자는 모두 물소리): 놓으면 '똑' + 퐁덩 (ㅇ 낮고 둥글게, ㆆ 더 또렷하게, ㅎ 은 물이 찰싹 튐),
+     따라 울리면 찰랑, 톡 누르면 찰박 퐁, 획이 붙으면 쓰읍 꿀렁, 흘려보내면 물살. 꽃이 피면 꽃잎이 사르르 + 물방울 똑똑
+     (필 때마다 조금씩 높아짐), 통함 때는 연못이 출렁이며 물방울이 후드득
    · 그냥 움직이기: 마우스가 지나간 자리에 옅은 물결 자국 (빠를수록 진하게)
    키보드: Space/Enter 를 누르고 있다가 떼면 같음 (자리는 아직 안 핀 봉오리 가까이).
    음(어두운 화면)이면 밤 연못: 파문이 빛남. */
@@ -77,8 +80,9 @@
   const KEYS = Object.keys(SHAPE['ㅇ']);
   const mixShape = (a, b, k) => { const o = {}; KEYS.forEach((key) => { o[key] = lerp(a[key], b[key], k); }); return o; };
   const HH_X = 0.27;  // ㆅ: 두 ㅎ 이 가운데에서 떨어진 거리 → 전체 폭이 높이쯤 (두 가로획 사이 틈 0.06)
-  // ㆅ 안의 좁은 ㅎ: 높이는 그대로, 동그라미는 작고 덜 납작하게, 가로획은 짧게
-  const HH = { cy: 0.24, r: 0.26, rx: 0.22, barY: -0.233, barW: 0.48, bar: 1, tick: 1 };
+  // ㆅ 안의 좁은 ㅎ: 폭이 반으로 줄어든 만큼 높이도 줄여(약 0.83) 세로로 늘어나 보이지 않게.
+  // 동그라미는 살짝 가로로 넓은 꼴(ㅎ 처럼), 가로획은 동그라미보다 조금 넓게, 꼭지는 조금 짧게
+  const HH = { cy: 0.175, r: 0.22, rx: 0.23, barY: -0.2, barW: 0.5, bar: 1, tick: 0.8 };
 
   // ㅇ 동그라미의 가로/세로 비: 페이지 글꼴의 ㅇ 을 캔버스에 크게 써서 재서 맞춤 → 원판의 ㅇ 처럼 살짝 타원
   // (글꼴을 받기 전에는 SHAPE 의 기본값 1.14)
@@ -190,6 +194,8 @@
   let ink = [14, 14, 14], paper = [255, 255, 255];
   const rgb = (str) => (str.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number);
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  // 글자색을 바탕색과 미리 섞은 불투명한 색: 반투명 선은 겹치는 곳마다 진해져 얼룩이 지므로 수련은 이 색으로 그림
+  const tint = (a) => `rgb(${[0, 1, 2].map((i) => Math.round(lerp(paper[i], ink[i], a))).join(',')})`;
   function readColors() {
     const cs = getComputedStyle(document.body);
     ink = rgb(cs.color);
@@ -205,16 +211,16 @@
     u = Math.min(W, H) / 1000;           // 화면 크기 단위
     S0 = Math.max(56, Math.min(120, Math.min(W, H) * 0.1)); // 보통 글자 크기(px)
     // 떠 있는 글자·봉오리는 같은 비율 자리로
-    if (oW && oH) [...letters, ...buds].forEach((L) => { L.x *= W / oW; L.y *= H / oH; });
+    if (oW && oH) [...letters, ...buds, ...pads].forEach((L) => { L.x *= W / oW; L.y *= H / oH; });
     readColors();
   }
   const letters = [];  // 떠 있는 글자
   const buds = [];     // 수련 봉오리 { x, y, s, need(단단함), born, popped, open(핀 때, 0 이면 봉오리), end, drift, ph, rot, notch, bob, pulse, shake }
+  const pads = [];     // 장식 잎 (꽃 없는 수련 잎, 피지 않음) — 봉오리와 같은 모양의 객체에 deco: true
   const rings = [];    // 파문
   const drops = [];    // ㅎ 의 물방울
   let chainSeq = 0;    // 울림 번호: 한 번의 울림 안에서 같은 글자는 한 번만 따라 울림
   let done = null;     // 통함 { at, fin, end }
-  let dropped = 0;     // 이번 판에 떨어뜨린 글자 수
   let respawnAt = 0;   // 흘려보낸 뒤 새 봉오리가 떠오를 때
   resize();
   window.addEventListener('resize', resize);
@@ -255,7 +261,8 @@
 
   // 그 글자가 울림: 물결 (ㆅ 은 두 자리에서 동시에), 손으로 떨어뜨린 ㅎ·ㆅ 은 물방울도, 그리고 그 글자의 소리
   // chain 을 주지 않으면 새 울림의 시작. 한 울림(chain) 안에서 같은 글자는 한 번만 울림
-  function sound(L, at, chain = ++chainSeq, relay = false) {
+  // mute: 글자 소리(voice)는 빼고 물결만 (톡 누를 때는 따로 물소리를 냄)
+  function sound(L, at, chain = ++chainSeq, relay = false, mute = false) {
     L.heard.add(chain);
     if (L.heard.size > 24) L.heard.delete(L.heard.values().next().value);
     L.rest = at + REST;
@@ -267,7 +274,9 @@
       burst(L.x, L.y, r0, L.type, at, L.m, L, chain, relay);
       if (L.type === 'ㅎ' && !relay) splash(L, at, 4);
     }
-    voice(L, (at - performance.now()) / 1000);
+    // 따라 울릴 때는 물결이 찰랑 닿는 물소리, 그 밖에는 그 글자의 소리
+    if (relay) lap(L, (at - performance.now()) / 1000);
+    else if (!mute) voice(L, (at - performance.now()) / 1000);
   }
 
   /* ---------- 소리 (살짝) — 첫 누르기 때 켜짐 (브라우저는 손이 닿기 전엔 소리를 막음) ---------- */
@@ -334,23 +343,174 @@
     src.start(t); src.stop(t + dur + 0.05);
   }
 
-  // 글자마다의 소리: 획이 많을수록 높고 또렷하게, 큰 글자는 낮게
+  // 흘려보낼 때의 물살: 쏴— 하고 밀려왔다 빠지는 물소리(걸러 낸 잡음, 거르는 높이가 오르내림)
+  // + 그 위로 보글보글 물방울 (짧게 음이 튀어 오르는 소리, 높이·때가 제각각)
+  function stream() {
+    if (!audioOn()) return;
+    breath(0, 0.01, 0.0001); // 잡음 버퍼 준비
+    const t = actx.currentTime, dur = 2.8;
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const lp = actx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.Q.value = 0.8;
+    lp.frequency.setValueAtTime(300, t);
+    lp.frequency.exponentialRampToValueAtTime(1400, t + 0.7);
+    lp.frequency.exponentialRampToValueAtTime(500, t + dur);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.06, t + 0.5);
+    g.gain.setValueAtTime(0.06, t + 1.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(lp); lp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + dur + 0.05);
+    for (let i = 0; i < 10; i++) {
+      const d = 0.15 + rand() * 2.1;
+      tone(280 + rand() * 520, d, { glide: 1.8 + rand() * 0.8, dur: 0.07 + rand() * 0.08, gain: 0.02 + rand() * 0.02 });
+    }
+  }
+
+  // 물방울이 수면에 똑 떨어지는 맑은 소리: 높은 음이 순간 확 올라가며 짧게 울림 + 뒤따르는 작은 방울 하나.
+  // 큰 글자일수록 낮게, 매번 조금씩 다른 높이
+  function drip(L, delay) {
+    const f = Math.max(520, Math.min(1300, 950 / Math.sqrt(Math.max(0.4, L.m)))) * (0.95 + rand() * 0.1);
+    tone(f, delay, { glide: 2.2, dur: 0.22, gain: 0.05 });
+    tone(f * 1.45, delay + 0.07 + rand() * 0.04, { glide: 1.9, dur: 0.12, gain: 0.018 });
+  }
+
+  // 떠 있는 글자를 톡 누름: 손끝으로 수면을 톡 건드리는 물소리 — 짧은 찰박(높은 잡음 한 번) + 동그란 '퐁'.
+  // 놓을 때의 '똑'보다 낮고 부드럽게, 큰 글자일수록 낮게. 획이 많을수록 조금 더 또렷하게
+  function plop(L) {
+    if (!audioOn()) return;
+    breath(0, 0.01, 0.0001); // 잡음 버퍼 준비
+    const t = actx.currentTime;
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    const hp = actx.createBiquadFilter();
+    hp.type = 'bandpass'; hp.frequency.value = 2600; hp.Q.value = 0.9;
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.02, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    src.connect(hp); hp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + 0.1);
+    const f = Math.max(300, Math.min(800, 560 / Math.sqrt(Math.max(0.4, L.m)))) * (0.95 + rand() * 0.1);
+    const lift = { 'ㅇ': 1.5, 'ㆆ': 1.7, 'ㅎ': 1.9, 'ㆅ': 1.9 }[L.type];
+    tone(f, 0.01, { glide: lift, dur: 0.2, gain: 0.055 });
+    if (L.type === 'ㆅ') tone(f * 1.3, 0.07, { glide: lift, dur: 0.16, gain: 0.035 });
+  }
+
+  // 파문을 맞아 따라 울림: 물결이 글자에 찰랑 닿는 소리 — 찰박 없이 작고 동그란 '퐁' (톡 누를 때보다 옅고 낮게).
+  // 여러 글자가 잇달아 울려도 시끄럽지 않게 작게, 높이는 조금씩 다르게
+  function lap(L, delay) {
+    if (!audioOn()) return;
+    const f = Math.max(240, Math.min(700, 470 / Math.sqrt(Math.max(0.4, L.m)))) * (0.92 + rand() * 0.16);
+    const lift = { 'ㅇ': 1.4, 'ㆆ': 1.55, 'ㅎ': 1.7, 'ㆅ': 1.7 }[L.type];
+    tone(f, delay, { glide: lift, dur: 0.24, gain: 0.03 });
+    if (L.type === 'ㆅ') tone(f * 1.3, delay + 0.06, { glide: lift, dur: 0.18, gain: 0.02 });
+  }
+
+  // 획이 붙을 때(가획): 물이 쓰읍 빨려 듦 (거르는 높이가 내려가며 커지는 잡음) →
+  // 다 뭉친 순간 물속 공기방울 '꿀렁' (낮은 음이 쭉 올라감) + 뒤따르는 작은 방울
+  function gulp(st) {
+    if (!audioOn()) return;
+    breath(0, 0.01, 0.0001); // 잡음 버퍼 준비
+    const t = actx.currentTime, sq = SQUEEZE / 1000;
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const lp = actx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.Q.value = 1.2;
+    lp.frequency.setValueAtTime(2000, t);
+    lp.frequency.exponentialRampToValueAtTime(350, t + sq);
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.03, t + sq * 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + sq + 0.05);
+    src.connect(lp); lp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + sq + 0.1);
+    const f = st === 1 ? 230 : 290;
+    tone(f, sq, { glide: 2.3, dur: 0.28, gain: 0.07 });
+    tone(f * 2.1, sq + 0.09, { glide: 1.8, dur: 0.12, gain: 0.02 });
+  }
+
+  // 물이 튀는 소리: 아주 빠르게 솟았다 사그라드는 높은 잡음 (찰싹)
+  function slosh(delay, dur, gain, freq = 2200) {
+    if (!audioOn()) return;
+    breath(0, 0.01, 0.0001); // 잡음 버퍼 준비
+    const t = actx.currentTime + Math.max(0, delay);
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = actx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 0.8;
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+
+  // 글자마다의 소리 (모두 물소리): 글자가 수면에 잠기며 나는 '퐁덩' — 낮은 음이 쭉 올라가는 물방울 소리.
+  // 획이 많을수록 높고 또렷하게, 뒤따르는 작은 방울이 늘고, ㅎ 은 물이 찰싹 튀는 소리가 섞임. 큰 글자는 낮게
   const VOICE = {
-    'ㅇ': { f: 262, glide: 1.45, dur: 0.75, gain: 0.07 },
-    'ㆆ': { f: 330, glide: 1.6, dur: 0.5, gain: 0.075, type: 'triangle' },
-    'ㅎ': { f: 392, glide: 1.8, dur: 0.38, gain: 0.07, type: 'triangle', breath: 0.035 },
+    'ㅇ': { f: 200, glide: 1.9, dur: 0.34, gain: 0.06, bubbles: 0 },
+    'ㆆ': { f: 240, glide: 2.1, dur: 0.28, gain: 0.065, bubbles: 1 },
+    'ㅎ': { f: 280, glide: 2.3, dur: 0.24, gain: 0.065, bubbles: 2, splash: 0.03 },
   };
   function voice(L, delay) {
     const v = VOICE[L.type === 'ㆅ' ? 'ㅎ' : L.type];
     const f = v.f / Math.sqrt(Math.max(0.5, L.m));
-    tone(f, delay, v);
-    if (v.breath) breath(delay, 0.3, v.breath);
-    if (L.type === 'ㆅ') { tone(f * 1.5, delay + 0.07, v); breath(delay + 0.07, 0.3, v.breath); }
+    const one = (d, ff) => {
+      tone(ff, d, v);
+      for (let i = 0; i < v.bubbles; i++) {
+        tone(ff * (2 + rand() * 0.8), d + 0.08 + i * 0.07 + rand() * 0.04, { glide: 1.8, dur: 0.1, gain: 0.018 });
+      }
+      if (v.splash) slosh(d, 0.16, v.splash);
+    };
+    one(delay, f);
+    if (L.type === 'ㆅ') one(delay + 0.08, f * 1.3);
   }
 
-  // 꽃이 필 때·통함 때의 음 (오음계)
-  const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
-  const note = (i, delay, gain = 0.035, dur = 1.4) => tone(PENTA[Math.max(0, Math.min(PENTA.length - 1, i))], delay, { type: 'triangle', dur, gain });
+  // 걸러 낸 잡음이 천천히 일었다 잦아듦 (꽃잎이 벌어지는 사각거림, 잔잔한 물결 소리)
+  function swell(delay, attack, dur, gain, freq, type = 'bandpass', q = 0.7) {
+    if (!audioOn()) return;
+    breath(0, 0.01, 0.0001); // 잡음 버퍼 준비
+    const t = actx.currentTime + Math.max(0, delay);
+    const src = actx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const fl = actx.createBiquadFilter();
+    fl.type = type; fl.frequency.value = freq; fl.Q.value = q;
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(fl); fl.connect(g); g.connect(master);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+
+  // 꽃잎 끝에서 물방울이 똑 떨어지는 소리 (높은 음이 순간 올라가며 짧게)
+  const droplet = (f, delay, gain) => tone(f * (0.96 + rand() * 0.08), delay, { glide: 1.9 + rand() * 0.5, dur: 0.12 + rand() * 0.08, gain });
+
+  // 꽃이 핌: 꽃잎이 사르르 벌어지는 소리 + 꽃잎에 맺혀 있던 물방울 두세 개가 똑 똑 떨어짐.
+  // 필 때마다 물방울이 조금씩 높아짐 (몇 번째 꽃인지 귀로도 느껴지게)
+  function bloomSound(n) {
+    swell(0.02, 0.35, 0.9, 0.012, 3600, 'bandpass', 0.6);
+    const f = 560 * Math.pow(1.1, n);
+    const k = 2 + (rand() < 0.5 ? 1 : 0);
+    for (let i = 0; i < k; i++) droplet(f * (1 + i * 0.18), 0.28 + i * (0.12 + rand() * 0.08), 0.032 - i * 0.008);
+  }
+
+  // 통함: 연못 전체가 잔잔하게 출렁이는 낮은 물결 소리 + 꽃들에서 물방울이 후드득 떨어짐 (점점 성기게)
+  function unisonSound(delay) {
+    swell(delay, 0.8, 3.4, 0.03, 500, 'lowpass', 0.5);
+    swell(delay + 0.1, 0.5, 2.2, 0.008, 3400, 'bandpass', 0.6);
+    for (let i = 0; i < 18; i++) {
+      const d = delay + 0.1 + Math.pow(rand(), 1.6) * 2.4;
+      droplet(500 + rand() * 900, d, 0.012 + rand() * 0.02);
+    }
+  }
 
   function splash(L, at, n) {
     if (reduce) return;
@@ -376,6 +536,7 @@
     letters.push(L);
     recent = L;
     sound(L, now);
+    drip(L, 0); // 수면에 닿는 '똑'
     // 너무 많으면 오래된 것부터 가라앉음
     const alive = letters.filter((q) => q.end === Infinity);
     for (let i = 0; i < alive.length - MAX_LETTERS; i++) alive[i].end = now;
@@ -446,37 +607,154 @@
   // 단단함마다 크기 (보통 글자 크기의 배): 여린 것은 작게, 단단한 것은 크게
   const BUD_SIZE = { 1: [0.55, 0.75], 2: [0.9, 1.1], 3: [1.3, 1.5] };
 
+  // 수련은 무리 지어 자람: 봉오리 일곱 송이를 2~3 무리로 나누고, 무리마다 꽃 없는 작은 잎(장식 잎)이 촘촘히 둘러쌈.
+  // 장식 잎은 옅게 그림. 어떤 파문이든 닿으면 작은 꽃이 피지만 목표 수(일곱 송이)에는 안 듦. 글자에 밀려남
+  const DECO_PER = [4, 6];         // 무리마다 장식 잎 수
+  const DECO_SIZE = [0.32, 0.85];    // 장식 잎 크기 (보통 글자 크기의 배)
+  const DECO_SPREAD = 2.6;           // 무리 가운데에서 장식 잎이 퍼지는 거리 (보통 글자 크기의 배)
+  const DECO_INK = 0.17;             // 장식 잎 선의 진하기 (봉오리 잎은 0.32)
+  const newPad = (x, y, s, born, extra = {}) => ({
+    x, y, s, born, popped: false, open: 0, end: Infinity,
+    ph: rand() * TAU, rot: rand() * TAU, notch: rand() * TAU, bob: 0, pulse: -Infinity, shake: -Infinity, ...extra,
+  });
+
   function spawnBuds(now, demo = null) {
     buds.length = 0;
+    pads.length = 0;
     const { x0, x1, y0, y1 } = budBounds();
-    const pts = [];
-    const ok = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1
-      && pts.every((p) => Math.hypot(p.x - x, p.y - y) > S0 * 2.6)
-      && (!demo || !pts.length || Math.hypot(x - demo.x, y - demo.y) > S0 * 3.2);
+    const inside = (x, y, m = 0) => x >= x0 - m && x <= x1 + m && y >= y0 - m && y <= y1 + m;
+    const R = (s) => s * PAD_R;
+    // 단단함을 먼저 정해서 크기를 알고 자리를 잡음 (처음 보여 주는 송이는 늘 여린 봉오리)
+    const needs = NEEDS.slice().sort(() => rand() - 0.5);
+    if (demo) { needs.splice(needs.indexOf(1), 1); needs.unshift(1); }
+    const sizes = needs.map((n) => S0 * lerp(BUD_SIZE[n][0], BUD_SIZE[n][1], rand()));
+
+    // 무리 가운데: 서로 멀리. 처음 들어올 때는 첫 무리가 첫 파문이 닿는 자리(demo 옆)
+    const area = (x1 - x0) * (y1 - y0);
+    const C = area > S0 * S0 * 70 ? 3 : 2;
+    const centers = [];
     if (demo) {
-      for (let k = 0; k < 60; k++) {
+      for (let k = 0; k < 80 && !centers.length; k++) {
         const a = rand() * TAU, d = S0 * (1.6 + rand() * 0.4);
         const x = demo.x + Math.cos(a) * d, y = demo.y + Math.sin(a) * d;
-        if (ok(x, y)) { pts.push({ x, y }); break; }
+        if (inside(x, y)) centers.push({ x, y });
       }
     }
-    for (let k = 0; k < 600 && pts.length < BUDS; k++) {
+    for (let k = 0; k < 800 && centers.length < C; k++) {
       const x = lerp(x0, x1, rand()), y = lerp(y0, y1, rand());
-      if (ok(x, y)) pts.push({ x, y });
+      const far = centers.every((c) => Math.hypot(c.x - x, c.y - y) > S0 * 5)
+        && (!demo || Math.hypot(x - demo.x, y - demo.y) > S0 * 4.2);
+      if (far) centers.push({ x, y });
     }
-    // 단단함은 섞어서 나눠 줌 (처음 보여 주는 송이는 늘 여린 봉오리). 들어간 수가 적으면 여린 것부터 뺌
-    const needs = NEEDS.slice(NEEDS.length - pts.length);
-    const rest = needs.slice(demo && pts.length ? 1 : 0).sort(() => rand() - 0.5);
-    if (demo && pts.length) rest.unshift(1);
-    pts.forEach((p, i) => {
-      const need = rest[i];
-      // 하나씩 뽕뽕 떠오름: 처음 들어올 때는 첫 송이(첫 파문이 닿을 것)가 먼저, 나머지는 그 꽃이 핀 뒤에 차례로
-      const born = demo ? (i === 0 ? now + 80 : now + 1500 + (i - 1) * 280) : now + 300 + i * 280;
-      buds.push({
-        x: p.x, y: p.y, s: S0 * lerp(BUD_SIZE[need][0], BUD_SIZE[need][1], rand()), need, born, popped: false, open: 0, end: Infinity,
-        ph: rand() * TAU, rot: rand() * TAU, notch: rand() * TAU, bob: 0, pulse: -Infinity, shake: -Infinity,
-      });
+    if (!centers.length) centers.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 });
+
+    // 봉오리: 무리마다 돌아가며 하나씩, 무리 가운데 가까이 (다른 봉오리와 잎 사이에 물이 조금 보이게)
+    const placed = [];  // { x, y, s, ci }
+    const fits = (x, y, s, gap) => placed.every((p) => Math.hypot(p.x - x, p.y - y) > R(p.s) + R(s) + gap);
+    sizes.forEach((s, i) => {
+      const ci = i % centers.length, c = centers[ci];
+      const first = !placed.some((p) => p.ci === ci);
+      let spot = null;
+      for (let k = 0; k < 120 && !spot; k++) {
+        const d = first && k < 1 ? 0 : S0 * lerp(1.2, 2.6, rand()) * (1 + k / 120);
+        const a = rand() * TAU;
+        const x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d;
+        if (!inside(x, y) || !fits(x, y, s, S0 * 0.25)) continue;
+        // 처음 보여 줄 송이 말고는 첫 파문이 닿지 않는 곳에
+        if (demo && i > 0 && Math.hypot(x - demo.x, y - demo.y) < S0 * 3.2) continue;
+        spot = { x, y };
+      }
+      // 무리 안에 자리가 없으면 아무 데나
+      for (let k = 0; k < 300 && !spot; k++) {
+        const x = lerp(x0, x1, rand()), y = lerp(y0, y1, rand());
+        if (fits(x, y, s, S0 * 0.4) && (!demo || i === 0 || Math.hypot(x - demo.x, y - demo.y) > S0 * 3.2)) spot = { x, y };
+      }
+      if (spot) placed.push({ ...spot, s, ci, need: needs[i] });
     });
+
+    // 하나씩 뽕뽕 떠오름: 처음 들어올 때는 첫 송이(첫 파문이 닿을 것)가 먼저, 나머지는 그 꽃이 핀 뒤에 차례로
+    placed.forEach((p, i) => {
+      const born = demo ? (i === 0 ? now + 80 : now + 1500 + (i - 1) * 280) : now + 300 + i * 280;
+      buds.push(newPad(p.x, p.y, p.s, born, { need: p.need }));
+    });
+
+    // 장식 잎: 무리 가운데 가까울수록 촘촘하게, 봉오리·다른 잎과 거의 맞닿게 (겹치지는 않게)
+    centers.forEach((c, ci) => {
+      const mine = buds.filter((b, i) => placed[i].ci === ci);
+      const t0 = mine.length ? Math.min(...mine.map((b) => b.born)) : now + 300;
+      const n = Math.round(lerp(DECO_PER[0], DECO_PER[1], rand()));
+      let made = 0;
+      for (let k = 0; k < 400 && made < n; k++) {
+        const s = S0 * lerp(DECO_SIZE[0], DECO_SIZE[1], Math.pow(rand(), 1.4));
+        const d = S0 * DECO_SPREAD * Math.sqrt(rand()) * (0.4 + 0.6 * Math.min(1, k / 80));
+        const a = rand() * TAU;
+        const x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d;
+        if (!inside(x, y, S0 * 0.5) || !fits(x, y, s, S0 * 0.04)) continue;
+        placed.push({ x, y, s, ci });
+        pads.push(newPad(x, y, s, t0 + 160 + made * 55, { deco: true }));
+        made++;
+      }
+    });
+  }
+
+  // 글자를 수련 위에 놓으면 수련이 밀려남: 겹친 만큼 글자 반대쪽으로 부드럽게 비켜남 (frame 에서 매번)
+  // 밀려난 수련이 다른 수련과 겹치면 서로도 밀어냄. 화면 밖으로는 안 나감. 움직이기 시작하면 잔물결
+  // 봉오리가 무거움: 장식 잎은 봉오리에 밀려 비켜나지만, 봉오리는 장식 잎에 밀리지 않음
+  const letterR = (L) => L.s * (L.type === 'ㆅ' ? 0.72 : 0.56);
+  function pushBuds(now, dt) {
+    const k = reduce ? 1 : 1 - Math.exp(-Math.min(dt, 50) / 120);
+    const free = (b) => !b.drift && b.end === Infinity && now >= b.born;
+    const all = [...buds, ...pads];
+    // 왼쪽 설명 칸 (넓은 화면에서만 옆에 있음): 잎이 그 밑으로 밀려 들어가지 않게
+    let panel = null;
+    if (rulesEl && W > 700) { const r = rulesEl.getBoundingClientRect(); if (r.width) panel = r; }
+    for (const b of all) {
+      if (!free(b)) continue;
+      const rb = b.s * PAD_R;
+      let mx = 0, my = 0;
+      const away = (x, y, minD, share) => {
+        let dx = b.x - x, dy = b.y - y;
+        let d = Math.hypot(dx, dy);
+        if (d >= minD) return;
+        if (d < 0.01) { const a = rand() * TAU; dx = Math.cos(a); dy = Math.sin(a); d = 1; }
+        const o = (minD - d) * share;
+        mx += (dx / d) * o; my += (dy / d) * o;
+      };
+      for (const L of letters) {
+        if (L.end !== Infinity || L.pull || now < L.born) continue;
+        away(L.x, L.y, letterR(L) + rb, 1);
+      }
+      for (const o of all) {
+        if (o === b || !free(o)) continue;
+        const share = b.deco === o.deco ? 0.5 : b.deco ? 1 : 0;
+        if (share) away(o.x, o.y, (o.s + b.s) * PAD_R * 0.95, share);
+      }
+      if (!mx && !my) continue;
+      const sx = mx * k, sy = my * k;
+      const m = b.s * 0.5;
+      b.x = Math.max(m, Math.min(W - m, b.x + sx));
+      b.y = Math.max(m, Math.min(H - m, b.y + sy));
+      // 설명 칸과 높이가 겹치면 칸 오른쪽 밖에 머묾.
+      // 칸에 막혀 못 간 만큼은 위나 아래로 비켜남 (밀리던 쪽이 위아래로 기울어 있으면 그쪽, 아니면 칸 끝이 가까운 쪽)
+      if (panel) {
+        const rr = b.s * PAD_R, edge = panel.right + 12 + rr;
+        if (b.x < edge && b.y + rr > panel.top && b.y - rr < panel.bottom) {
+          const blocked = edge - b.x;
+          b.x = edge;
+          if (sx < 0) {
+            const dir = Math.abs(sy) > Math.abs(sx) * 0.1 ? Math.sign(sy)
+              : (b.y - panel.top < panel.bottom - b.y ? -1 : 1);
+            b.y = Math.max(m, Math.min(H - m, b.y + dir * blocked));
+          }
+        }
+      }
+      // 밀려나는 자리에 잔물결 + 살짝 흔들림 (장식 잎은 더 옅게)
+      if (!reduce && Math.hypot(sx, sy) > 0.6 && now - (b.wakeAt || 0) > 200) {
+        if (now - (b.wakeAt || 0) > 800) b.shake = now;
+        b.wakeAt = now;
+        ring(b.x, b.y, b.s * 0.4, { v: 0.06, life: 800, a: b.deco ? 0.07 : 0.14, w: 1.2 }, now);
+      }
+    }
   }
 
   const openCount = () => buds.filter((b) => b.open).length;
@@ -487,8 +765,7 @@
     ring(b.x, b.y, r0, { v, life: (R - r0) / (v * u), a: 0.42, w: 2, fade: 0.9 }, now + 80, { src: b, chain, power: 0 });
     ring(b.x, b.y, r0, { v, life: (R - r0) / (v * u), a: 0.22, w: 1.4, fade: 0.9 }, now + 320);
     const n = openCount();
-    note(n - 1, 0.08, 0.045, 1.8);
-    ruleHold = { name: '통함', until: now + 2500 };
+    bloomSound(n - 1);
     if (n >= buds.length) finish(now);
     else live.textContent = `파문이 닿아 꽃이 피었습니다. ${n} / ${buds.length}`;
   }
@@ -512,6 +789,15 @@
         sound(L, now + 60, q.chain, true);
       }
       if (done || !q.power) continue;
+      // 장식 잎: 어떤 파문이든 닿으면 작은 꽃이 핌 (목표 수에는 안 듦, 파문도 안 냄)
+      for (const p of pads) {
+        if (p.open || p.end !== Infinity || now < p.born || q.passed.has(p)) continue;
+        if (r < Math.hypot(p.x - q.x, p.y - q.y) - p.s * 0.35) continue;
+        q.passed.add(p);
+        p.open = now;
+        ring(p.x, p.y, p.s * 0.3, { v: 0.07, life: 700, a: 0.12, w: 1 }, now + 60);
+        droplet(1000 + rand() * 400, 0.12 + rand() * 0.1, 0.012); // 작은 꽃: 물방울 하나만 작게
+      }
       for (const b of buds) {
         if (b.open || b.end !== Infinity || now < b.born || q.passed.has(b)) continue;
         if (r < Math.hypot(b.x - q.x, b.y - q.y) - b.s * 0.35) continue;
@@ -537,10 +823,10 @@
       ring(b.x, b.y, b.s * 0.45, { v: 0.2, life: 3600, a: 0.22, w: 1.6 }, fin + 260);
       b.pulse = fin + i * 40;
     });
+    pads.forEach((p) => { p.pulse = fin + 120 + rand() * 360; }); // 둘레 잎들도 뒤따라 들썩
     letters.forEach((L) => { if (L.end === Infinity) L.shake = fin; });
-    [0, 2, 4].forEach((k, i) => tone(PENTA[k] / 2, (fin - now) / 1000 + i * 0.06, { dur: 3.6, gain: 0.04 }));
-    ruleHold = { name: '통함', until: done.end + 4000 };
-    live.textContent = `봉오리 ${buds.length} 송이가 모두 피어 연못이 하나로 통했습니다. 떨어뜨린 글자 ${dropped} 개. 빈 곳을 누르면 흘려보냅니다.`;
+    unisonSound((fin - now) / 1000);
+    live.textContent = `봉오리 ${buds.length} 송이가 모두 피어 연못이 하나로 통했습니다. 빈 곳을 누르면 흘려보냅니다.`;
   }
 
   // 통함 뒤 빈 곳을 누름: 물살이 일어 글자와 꽃이 한쪽으로 떠내려감.
@@ -548,7 +834,7 @@
   // 물이 빠져나가는 쪽(하류)에 가까운 것부터 먼저 움직임. 다 빠지면 새 봉오리가 떠오름
   const FLOW_DIR = (() => { const l = Math.hypot(1, 0.22); return { x: 1 / l, y: 0.22 / l }; })();
   function flush(now) {
-    const items = [...letters, ...buds].filter((o) => o.end === Infinity);
+    const items = [...letters, ...buds, ...pads].filter((o) => o.end === Infinity);
     const proj = (o) => o.x * FLOW_DIR.x + o.y * FLOW_DIR.y;
     let lo = Infinity, hi = -Infinity;
     items.forEach((o) => { lo = Math.min(lo, proj(o)); hi = Math.max(hi, proj(o)); });
@@ -562,10 +848,8 @@
       const dist = Math.max(0, W + S0 * 2 - o.x) / FLOW_DIR.x;
       last = Math.max(last, at + Math.sqrt((2 * dist) / flowAcc()));
     });
-    breath(0, 1.6, 0.025); // 물살 소리
-    [4, 3, 2, 0].forEach((k, i) => note(k, 0.2 + i * 0.22, 0.03, 1.2));
+    stream(); // 물살 소리
     done = null;
-    dropped = 0;
     recent = null;
     respawnAt = (reduce ? now + SINK : last) + 500;
     ruleHold = { name: '', until: 0 };
@@ -585,7 +869,7 @@
     const x = d.x0 + FLOW_DIR.x * s - FLOW_DIR.y * lat;
     const y = d.y0 + FLOW_DIR.y * s + FLOW_DIR.x * lat;
     // 지나간 자리에 잔물결 (빨라질수록 촘촘하고 진하게)
-    if (!reduce && t > 0 && s - d.wake > S0 * 0.45) {
+    if (!reduce && t > 0 && s - d.wake > S0 * 0.8) { // 잔물결 사이 거리 (클수록 성기게)
       d.wake = s;
       const k = clamp01(s / (W * 0.5));
       ring(x, y, o.s * 0.3, { v: 0.05, life: 1100, a: 0.12 + 0.14 * k, w: 1.2 }, now);
@@ -594,20 +878,13 @@
     return { x, y, rot: d.spin * t * 0.0012, out };
   }
 
-  /* ---------- 왼쪽 설명: 가획·병서·통함 (지금 안내하거나 방금 한 쪽 하나만) ---------- */
+  /* ---------- 왼쪽 설명: 가획·병서 (지금 안내하거나 방금 한 쪽 하나만) ---------- */
   const rulesEl = document.getElementById('pond-rules');
   const ruleEls = rulesEl ? [...rulesEl.querySelectorAll('.rule')] : [];
   let ruleHold = { name: '', until: 0 };
   let guidePhase = '';
   let shownRule = null;
-  const progressEl = document.getElementById('pond-progress');
-  let shownProgress = '';
   function updateRules(now) {
-    // 통함 칸: 핀 꽃 ● / 봉오리 ○, 다 피면 떨어뜨린 글자 수
-    const n = openCount();
-    let p = '●'.repeat(n) + '○'.repeat(Math.max(0, buds.length - n));
-    if (done) p += ` · 글자 ${dropped}`;
-    if (progressEl && p !== shownProgress) { shownProgress = p; progressEl.textContent = p; }
     const name = (now < ruleHold.until ? ruleHold.name : guidePhase) || shownRule || '';
     if (name === shownRule) return;
     shownRule = name;
@@ -636,7 +913,7 @@
     touched = true;
     if (now - g.t0 < TAP) {
       const hit = letterAt(g.x0, g.y0);
-      if (hit) { hit.shake = now; sound(hit, now); return; }
+      if (hit) { hit.shake = now; sound(hit, now, undefined, false, true); plop(hit); return; }
     }
     if (done) {
       // 통함: 꽃들이 울리는 동안은 가만히, 그 뒤 빈 곳을 누르면 흘려보냄
@@ -645,7 +922,6 @@
     }
     if (respawnAt) return; // 새 봉오리가 떠오르는 중
     const type = STAGES[holdStage(g, now)];
-    dropped++;
     if (type === 'ㅎ') {
       // 큰 ㅎ 일수록 옆자리가 넓으니 그만큼 멀리서도 짝이 됨
       const near = nearest('ㅎ', g.x, g.y, now);
@@ -688,7 +964,7 @@
     const speed = d / Math.max(1, now - wake.t);
     wake.acc += d;
     wake.x = e.clientX; wake.y = e.clientY; wake.t = now;
-    const step = 34 * Math.max(0.6, u);
+    const step = 56 * Math.max(0.6, u); // 물결 자국 사이 거리 (클수록 성기게)
     if (wake.acc >= step) {
       wake.acc = 0;
       const k = clamp01(speed / 2.2);
@@ -860,7 +1136,7 @@
     // 뽕: 떠오르는 순간 작은 물결
     if (!b.popped) {
       b.popped = true;
-      ring(b.x, b.y, b.s * 0.3, { v: 0.09, life: 900, a: 0.28, w: 1.5 }, now);
+      ring(b.x, b.y, b.s * 0.3, { v: 0.09, life: 900, a: b.deco ? 0.1 : 0.28, w: b.deco ? 1 : 1.5 }, now);
     }
     // 아무것도 없다가 톡 솟아 살짝 넘치게 커졌다 제 크기로
     const pt = clamp01((now - b.born) / (reduce ? 1 : 520));
@@ -896,7 +1172,7 @@
     // 잎: 물결을 가리며 떠 있음
     ctx.globalAlpha = alpha;
     ctx.fillStyle = rgba(paper, 1);
-    ctx.strokeStyle = rgba(ink, 0.32);
+    ctx.strokeStyle = tint(b.deco ? DECO_INK : 0.32); // 장식 잎은 옅게 → 피울 봉오리가 먼저 눈에 띔
     ctx.lineWidth = lw * 0.8;
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -907,8 +1183,10 @@
     ctx.stroke();
     // 꽃잎: 봉오리일 때는 작게 오므리고 옅게, 피면 크게 벌어짐
     const sh = budShape(b, k);
-    ctx.globalAlpha = alpha * lerp(0.7, 1, Math.min(1, k * 2));
-    ctx.strokeStyle = rgba(ink, 1);
+    // 꽃잎·꽃술은 잎과 같은 색 (잎 선의 진하기 그대로) → 꽃이 튀지 않고 잎과 한 덩어리로 보임
+    const padInk = b.deco ? DECO_INK : 0.32;
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = tint(padInk);
     ctx.lineWidth = lw;
     for (const p of sh.petals) {
       ctx.save();
@@ -923,7 +1201,7 @@
       ctx.restore();
     }
     if (sh.dot > 0.005) {
-      ctx.fillStyle = rgba(ink, 1);
+      ctx.fillStyle = tint(padInk);
       ctx.beginPath();
       ctx.arc(0, 0, sh.dot, 0, TAU);
       ctx.fill();
@@ -953,9 +1231,8 @@
       if (!reduce) ring(g.x, g.y, big * 1.05, { v: (big * 0.7) / (200 * u), life: 200, a: 0.42, w: 2.4, fade: 0.6 }, now);
       const reach = S0 * Math.sqrt(CORE) * REACH[STAGES[st]];
       ring(g.x, g.y, core, { v: (reach - core) / (520 * u), life: 520, a: 0.38, w: 2.2, fade: 0.9 }, now + SQUEEZE);
-      // 소리: 숨을 들이쉬듯 모였다가 낮게 '톡'
-      breath(0, SQUEEZE / 1000, 0.018);
-      tone(st === 1 ? 165 : 196, SQUEEZE / 1000, { type: 'triangle', dur: 0.2, gain: 0.07, glide: 0.6 });
+      // 소리: 물이 빨려 드는 소리가 모였다가, 다 뭉친 순간 물속 공기방울이 '꿀렁' (ㅎ 이 더 높고 또렷하게)
+      gulp(st);
       ruleHold = { name: '가획', until: now + 2500 };
       live.textContent = st === 1 ? 'ㅇ 에 획이 더해져 단단히 뭉친 ㆆ. 파문이 더 멀리, 세게 닿습니다. 더 누르고 있으면 ㅎ.' : 'ㆆ 에 꼭지가 더해져 ㅎ. 파문이 가장 셉니다. 떼면 떨어집니다.';
     }
@@ -1077,7 +1354,6 @@
 
     ctx.save();
     if (G.kind === 'flush') {
-      if (fade > 0.3) guidePhase = '통함';
       if (!labelFont) labelFont = getComputedStyle(document.body).fontFamily;
       const px = Math.round(Math.max(15, 20 * Math.min(W / 600, H / 960)));
       ctx.font = `600 ${px}px ${labelFont}`;
@@ -1094,7 +1370,7 @@
       const P = G_PRESS;
       const b = G.bud;
       const holding = tp < P.release;
-      if (fade > 0.3) guidePhase = tp < P.release ? '가획' : '통함';
+      if (fade > 0.3) guidePhase = '가획';
       // 손끝이 누르면 작은 원이 퍼짐
       const t = clamp01(tp / 700);
       ctx.globalAlpha = 0.4 * fade * (1 - t);
@@ -1195,14 +1471,15 @@
         }
       }
     }
-    for (const b of buds) {
+    for (const b of [...pads, ...buds]) {
       if (b.end !== Infinity || now < b.born) continue;
       const k = b.open ? 1 : 0;
       const a1 = b.notch + NOTCH, a2 = b.notch - NOTCH;
-      const pad = `<path d="M0 0L${g4(Math.cos(a1) * PAD_R)} ${g4(Math.sin(a1) * PAD_R)}A${PAD_R} ${PAD_R} 0 1 1 ${g4(Math.cos(a2) * PAD_R)} ${g4(Math.sin(a2) * PAD_R)}Z" fill="${bg}" stroke="${col}" stroke-opacity="0.32" stroke-width="0.028" stroke-linejoin="round"/>`;
+      const lc = tint(b.deco ? DECO_INK : 0.32); // 불투명한 옅은 색 → 겹쳐도 얼룩 없음
+      const pad = `<path d="M0 0L${g4(Math.cos(a1) * PAD_R)} ${g4(Math.sin(a1) * PAD_R)}A${PAD_R} ${PAD_R} 0 1 1 ${g4(Math.cos(a2) * PAD_R)} ${g4(Math.sin(a2) * PAD_R)}Z" fill="${bg}" stroke="${lc}" stroke-width="0.028" stroke-linejoin="round"/>`;
       const sh = budShape(b, k);
-      const petals = sh.petals.map((p) => `<path transform="rotate(${f((p.ang * 180) / Math.PI)})" d="M0 0Q${g4(p.w)} ${g4(-p.len * 0.55)} 0 ${g4(-p.len)}Q${g4(-p.w)} ${g4(-p.len * 0.55)} 0 0Z" fill="${bg}" stroke="${col}" stroke-opacity="${k ? 1 : 0.7}" stroke-width="0.035" stroke-linejoin="round"/>`).join('');
-      const dot = sh.dot > 0.005 ? `<circle r="${g4(sh.dot)}" fill="${col}"/>` : '';
+      const petals = sh.petals.map((p) => `<path transform="rotate(${f((p.ang * 180) / Math.PI)})" d="M0 0Q${g4(p.w)} ${g4(-p.len * 0.55)} 0 ${g4(-p.len)}Q${g4(-p.w)} ${g4(-p.len * 0.55)} 0 0Z" fill="${bg}" stroke="${lc}" stroke-width="0.035" stroke-linejoin="round"/>`).join('');
+      const dot = sh.dot > 0.005 ? `<circle r="${g4(sh.dot)}" fill="${lc}"/>` : '';
       out.push(`  <g transform="translate(${f(b.x)} ${f(b.y)}) scale(${f(b.s)}) rotate(${f((b.rot * 180) / Math.PI)})">${pad}${petals}${dot}</g>`);
     }
     for (const L of alive) {
@@ -1253,10 +1530,10 @@
     reset() {
       letters.length = 0;
       buds.length = 0;
+      pads.length = 0;
       rings.length = 0;
       drops.length = 0;
       done = null;
-      dropped = 0;
       respawnAt = 0;
       gesture = null;
       recent = null;
@@ -1285,12 +1562,14 @@
       live.textContent = `새 봉오리 ${buds.length} 송이가 떠올랐습니다.`;
     }
     updatePulls(now);
+    pushBuds(now, dt);
     checkHits(now);
 
     const dark = isDark();
     drawRings(now, dark);
     drawDrops(now);
     // 잎은 물결 위, 글자는 잎 위
+    for (let i = pads.length - 1; i >= 0; i--) if (!drawBud(pads[i], now)) pads.splice(i, 1);
     for (let i = buds.length - 1; i >= 0; i--) if (!drawBud(buds[i], now)) buds.splice(i, 1);
     // 먼저 떨어진 글자부터 그려서 새 글자가 위에 오게, 다 가라앉은 글자는 뺌
     const gone = letters.filter((L) => !drawLetter(L, now));

@@ -13,7 +13,7 @@
   --soft: var(--gray-8);   /* 본문보다 한 단계 옅은 글자 */
 
   --ease-spring: cubic-bezier(.34, 1.4, .5, 1);
-  --font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", /* Noto: 옛 글자 ㆁ ㆆ ㆅ ㅿ 만 (index.html) */ "Malgun Gothic", system-ui, sans-serif;
 }
 
 /* 어두운 화면(음 陰): 오른쪽 위 ㅏ/ㅓ 버튼으로 바꿈 (js/theme.js) */

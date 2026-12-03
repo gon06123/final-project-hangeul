@@ -32,8 +32,8 @@ body[data-view="penta"] { cursor: default; }
 }
 body:not([data-view="tree"]) #tree { visibility: hidden; }
 
-/* ㅇ 연못도 화면 전체 캔버스 (js/pond.js) */
-#pond {
+/* ㅇ 연못·ㄴ 불꽃·ㅅ 쇠도 화면 전체 캔버스 (js/pond.js, js/fire.js, js/metal-1.js) */
+#pond, #fire, #metal {
   position: fixed;
   inset: 0;
   display: block;
@@ -44,32 +44,39 @@ body:not([data-view="tree"]) #tree { visibility: hidden; }
   /* 들어올 때: 수면이 살짝 크게 보였다가 가라앉듯 제자리로, 스르르 나타남 */
   transition: opacity .7s ease, transform 1s cubic-bezier(.22, 1, .36, 1), visibility 0s;
 }
-body:not([data-view="pond"]) #pond {
+body:not([data-view="pond"]) #pond,
+body:not([data-view="fire"]) #fire,
+body:not([data-view="metal"]) #metal {
   visibility: hidden;
   opacity: 0;
   transform: scale(1.03);
   /* 나갈 때: ㄱ 이 날아 돌아가는 만큼(0.9초) 천천히 사라진 뒤에 숨김 */
   transition: opacity .9s cubic-bezier(.65, 0, .35, 1), transform .9s cubic-bezier(.65, 0, .35, 1), visibility 0s .9s;
 }
+/* 쇠: 원판의 ㅅ 이 같은 자리에서 쇠 글자로 이어지므로, 들어올 때 바로 나타나고 크기도 그대로 (어긋나 보이지 않게) */
+#metal { transition: opacity 0s, visibility 0s; }
+body:not([data-view="metal"]) #metal { transform: none; transition: opacity .9s cubic-bezier(.65, 0, .35, 1), visibility 0s .9s; }
 
 /* 화면마다 제 오행·원리 설명만 보임 (data-scene = 그 화면의 data-view). 나타날 땐 화면보다 조금 늦게 */
 [data-scene] { transition: opacity .5s ease .2s, visibility 0s; }
 body:not([data-view="tree"]) [data-scene="tree"],
-body:not([data-view="pond"]) [data-scene="pond"] {
+body:not([data-view="pond"]) [data-scene="pond"],
+body:not([data-view="fire"]) [data-scene="fire"],
+body:not([data-view="metal"]) [data-scene="metal"] {
   visibility: hidden;
   opacity: 0;
   transition: opacity .35s ease, visibility 0s .35s;
 }
 
 /* ---------- 나무·연못 화면 왼쪽 가운데: 오행(木 나무 목 …) + 원리 설명(가획·병서·통함)을 한 덩이로 ---------- */
-/* 오행 덩이는 화면 세로 가운데 선 바로 위, 설명 카드는 그 아래에 매닮 →
+/* 오행 덩이는 화면 세로 42% 선 바로 위, 설명 카드는 그 아래에 매닮 →
    설명 카드 수·길이가 화면마다 달라도(나무 2장, 연못 3장 + 덧붙인 말) 木·水 자리가 같음.
    획을 긋는 데 방해되지 않게 눌리지 않음. 나무·연못은 이 옆 빈 곳에 맞춰 자리 잡음 (js/consonant.js, js/pond.js) */
 .side-info {
   --info-gap: max(24px, min(1.875vw, 3.333vh)); /* 오행과 설명 사이 */
   position: fixed;
   left: calc(var(--edge) + max(4px, min(.26vw, .463vh))); /* 왼쪽 위 버튼들과 같은 세로줄에서 살짝 안쪽 (1920×1080 에서 5px) */
-  top: 50%;
+  top: 42%; /* 가운데(50%)보다 조금 위: 아래로 길어지는 설명 카드(이체 등)가 화면 아래에 덜 붙게 */
   z-index: 1;
   width: max(220px, min(17.188vw, 30.556vh)); /* 330px */
   display: flex;
@@ -85,7 +92,17 @@ body:not([data-view="pond"]) [data-scene="pond"] {
 }
 .side-info .rules { margin-top: calc(var(--info-gap) / 2); }
 .tree-element p { margin: 0; }
-.tree-element .el-name { margin-top: 0 !important; }
+.tree-element .el-name:first-child { margin-top: 0 !important; }
+/* 글자 단계는 원판과 같은 넷: 제목(36 木 나무 목) / 소제목(22 굵게: 가획) /
+   본문(16 진한 회색: ㄱ → ㅋ · 설명) / 회색 글(18: 성질 · 소리 줄 — 둘이 붙어 한 덩이) */
+.tree-element .el-sense,
+.tree-element .el-sound {
+  font-size: max(15px, min(.938vw, 1.667vh)); /* 18px */
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.tree-element .el-sense { margin-top: max(10px, min(.521vw, .926vh)) !important; }
 /* 원리 설명: 카드들이 같은 칸에 겹쳐 있어서, 아무것도 안 보일 때도 자리는 그대로 */
 .rules { display: grid; }
 
@@ -99,14 +116,16 @@ body:not([data-view="pond"]) [data-scene="pond"] {
 .rule.is-active { opacity: 1; transform: none; }
 .rule p { margin: 0; }
 .rule-name {
-  font-size: max(19px, min(1.25vw, 2.222vh)); /* 1920×1080 에서 24px */
+  font-size: max(17px, min(1.146vw, 2.037vh)); /* 1920×1080 에서 22px — 원판의 소리 줄과 같은 소제목 */
   font-weight: 700;
   letter-spacing: -.02em;
 }
+/* 보기(ㄱ → ㅋ)는 설명과 같은 본문 단계 */
 .rule-eg {
   margin-top: max(4px, min(.26vw, .463vh)) !important;
-  font-size: max(15px, min(.938vw, 1.667vh)); /* 18px */
-  font-weight: 600;
+  font-size: max(14px, min(.833vw, 1.481vh)); /* 16px */
+  line-height: 1.55;
+  color: var(--soft);
 }
 .rule-desc {
   margin-top: max(6px, min(.365vw, .648vh)) !important;
@@ -114,7 +133,9 @@ body:not([data-view="pond"]) [data-scene="pond"] {
   line-height: 1.55;
   color: var(--soft);
 }
-/* 덧붙인 짧은 역사 설명 (ㆆ·ㆅ): 본문과 같은 크기, 위에 가는 선으로 나눠 덧붙인 말임을 보임 */
+/* 덧붙인 짧은 역사 설명 (ㆆ·ㆅ): 본문과 같은 크기, 위에 가는 선으로 나눠 덧붙인 말임을 보임.
+   이체 카드의 ㆁ 문단(.rule-split)도 같은 선으로 '이체란' 문단과 나눔 */
+.rule-split,
 .rule-note {
   margin-top: max(10px, min(.521vw, .926vh)) !important;
   padding-top: max(8px, min(.417vw, .741vh));
@@ -122,6 +143,12 @@ body:not([data-view="pond"]) [data-scene="pond"] {
   font-size: max(14px, min(.833vw, 1.481vh)); /* 16px — 설명과 같게 */
   line-height: 1.55;
   color: var(--soft);
+}
+/* 이체 카드: 선은 '이체란' 문단 밑에만. 역사 덧붙임은 선 없이 ㆁ 문단에 이어 씀 */
+.rule[data-rule="이체"] .rule-note {
+  margin-top: max(6px, min(.365vw, .648vh)) !important;
+  padding-top: 0;
+  border-top: none;
 }
 /* 좁은 화면: 가운데 대신 위쪽에 (아래는 나무·연못 자리) */
 @media (max-width: 700px) {
@@ -150,6 +177,9 @@ body:not([data-view="pond"]) [data-scene="pond"] {
 /* 원판은 흐려지는(is-dim) 것을 다 보여 준 뒤에 숨김 → 연못으로 바로 넘어갈 때도 스르르 사라짐 */
 .penta { transition: visibility 0s; }
 body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibility 0s .8s; }
+/* 쇠: 원판의 ㅅ 이 그 자리에서 쇠 화면의 글자로 이어져 바로 떨어지므로, 원판이 흐려지는 동안에도 바탕이 그 글자를 가리지 않게.
+   (원판 선·글자만 위에서 스르르 사라짐) 누름도 바로 쇠 화면으로 */
+body[data-view="metal"] .penta { background: transparent; pointer-events: none; }
 
 /* 크기와 자리는 js/penta.js 가 화면에 맞춰 정함 (원판 중심 = 화면 아래 가장자리 조금 밑) */
 .penta-svg {
@@ -173,11 +203,12 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
 .cell-bg { fill: transparent; }
 /* 글자 뒤 동그란 바탕: 원 선을 끊어 글자가 선 위에 얹혀 보이게 함 */
 .cell-dot { fill: var(--bg); }
-/* 맨 위에 온 칸이 고른 칸. ㄱ 이 위에 있을 때만 눌러서 열 수 있음 */
+/* 맨 위에 온 칸이 고른 칸. 열린 칸(ㄱ ㅅ ㅇ)이 위에 있을 때만 눌러서 열 수 있음 */
 .cell.is-open.is-top .mark { cursor: pointer; } /* 눌러서 열리는 곳은 글자뿐 */
 
 /* 원판 글자: Pretendard SemiBold (크기·자리는 js/penta.js 의 fitLetters) */
-/* 맨 위(가운데)에 온 칸만 진하게, 나머지는 회색 → 돌리면 고른 글자가 바뀌는 게 보임 */
+/* 맨 위(가운데)에 온 칸만 진하게, 나머지는 회색 → 돌리면 고른 글자가 바뀌는 게 보임.
+   아직 내용이 없는 칸(ㄴ ㅁ)은 맨 위에 와도 회색 그대로 */
 .letter {
   fill: var(--muted);
   stroke: none;
@@ -185,7 +216,7 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
   transform-origin: center;
   transition: transform .45s cubic-bezier(.22, 1, .36, 1), fill .3s ease;
 }
-.cell.is-top .letter { fill: currentColor; }
+.cell.is-open.is-top .letter { fill: currentColor; }
 /* 글자에 마우스를 올리면(또는 키보드로 고른 위 칸) 살짝 커짐 */
 .penta:not(.is-dragging) .mark:hover .letter,
 .penta-svg:focus-visible .cell.is-top .letter { transform: scale(1.12); }
@@ -194,6 +225,8 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
 .penta-svg .glyph { pointer-events: none; }
 .glyph-ref { fill: none; visibility: hidden; } /* 날아갈 ㄱ 의 자리만 재는 보이지 않는 ㄱ */
 .cell.is-flying .letter { visibility: hidden; }
+/* 쇠: 글자 뒤 동그란 바탕도 바로 숨김 (흐려지는 동안 떨어지는 쇠 ㅅ 을 가리지 않게) */
+body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
 
 /* ---------- 맨 위 칸 글자 아래: 오행 설명 ---------- */
 /* 원판 안쪽 빈 곳에 놓임. 끌어 돌리는 데 방해되지 않게 눌리지 않음.
@@ -211,6 +244,24 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
 }
 .penta.is-dim .elements { opacity: 0; }
 
+/* 화면 위 가운데: 음양오행 陰陽五行 — 다섯 설명에 공통인 제목이라 하나만 둠.
+   세로 가운데를 오른쪽 위 음양 버튼(.top-right)의 가운데와 맞춤 */
+.penta-eyebrow {
+  position: absolute;
+  top: calc(var(--edge) + var(--side-btn) / 2 - max(4px, min(.26vw, .463vh)));
+  left: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: max(15px, min(.938vw, 1.667vh)); /* 18px — 회색 글 단계 (원판의 성장 · 뻗어 나감과 같게) */
+  font-weight: 500;
+  color: var(--muted);
+  pointer-events: none;
+  transition: opacity .45s ease;
+}
+.penta.is-dim .penta-eyebrow,
+.penta.is-intro .penta-eyebrow { opacity: 0; }
+
 /* 다섯 설명을 같은 칸에 겹쳐 두고, 맨 위 칸 것만 보임 (돌리면 스르르 바뀜) */
 .element {
   grid-area: 1 / 1;
@@ -220,12 +271,6 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
 }
 .element.is-active { opacity: 1; transform: none; transition-delay: .12s; }
 .element p { margin: 0; }
-.el-eyebrow {
-  font-size: max(13px, min(.807vw, 1.435vh)); /* 15.5px */
-  font-weight: 600;
-  letter-spacing: .08em;
-  color: var(--muted);
-}
 .el-name {
   margin-top: max(6px, min(.312vw, .556vh)) !important;
   font-size: max(24px, min(1.875vw, 3.333vh)); /* 36px */
@@ -238,20 +283,25 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
   font-size: 1.3em;
   font-weight: 500;
 }
-/* 오행의 시각적 해석 (성장 · 뻗어 나감 …) */
-.el-sense {
-  margin-top: max(6px, min(.312vw, .556vh)) !important;
+/* 원판 설명: 제목(36 오행) / 소제목(22 굵게: 어금닛소리 · ㄱ → ㅋ · ㆁ) /
+   회색 글(18: 성질 · 맨 아래 까닭). 맨 위 음양오행은 화면 제목(.penta-eyebrow) */
+.element .el-meta {
+  margin-top: max(20px, min(1.25vw, 2.222vh)) !important; /* 24px: 성질과 한 줄 띄움 */
   font-size: max(17px, min(1.146vw, 2.037vh)); /* 22px */
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.55;
   color: var(--soft);
 }
-/* 본뜬 발음기관 · 가획 */
-.el-meta {
-  margin-top: max(6px, min(.312vw, .556vh)) !important;
-  font-size: max(14px, min(.885vw, 1.574vh)); /* 17px */
-  font-weight: 600;
+/* 작은 회색 글은 나무·연못 화면 왼쪽의 성질·소리 줄(.tree-element .el-sense)과 같은 크기·굵기 */
+.element .el-sense,
+.element .el-why {
+  font-size: max(15px, min(.938vw, 1.667vh)); /* 18px */
+  font-weight: 500;
+  line-height: 1.55;
   color: var(--muted);
 }
+.element .el-sense { margin-top: max(10px, min(.521vw, .926vh)) !important; } /* 제목과 사이 */
+.element .el-why { margin-top: max(8px, min(.417vw, .741vh)) !important; }   /* 까닭은 맨 아래 */
 
 /* 소개 화면이 떠 있는 동안: 원판 글자는 숨기고(소개의 자음이 날아와 그 자리를 채움),
    원 테두리·글자 바탕은 자음이 날아오는 동안 스르르 나타남 */
@@ -332,7 +382,7 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
   line-height: 1.25;
 }
 .intro-desc {
-  font-size: max(17px, min(1.25vw, 2.222vh));
+  font-size: max(17px, min(1.146vw, 2.037vh)); /* 22px — 소제목 크기 */
   line-height: 1.6;
   color: var(--soft);
 }
@@ -343,7 +393,7 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
   padding: 8px 12px;
   border: 0;
   background: none;
-  font-size: max(15px, min(.885vw, 1.574vh));
+  font-size: max(14px, min(.833vw, 1.481vh)); /* 16px — 본문 크기 */
   font-weight: 600;
   letter-spacing: .04em;
   color: var(--muted);
@@ -371,7 +421,7 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
   position: fixed;
   left: 50%;
   bottom: max(8px, min(.521vw, .926vh)); /* 화면 아래 끝 가까이 (1920×1080 에서 10px) */
-  z-index: 3;
+  z-index: 4; /* 시작 화면(.intro, z 3) 위에도 보이게 */
   transform: translateX(-50%);
   display: flex;
   flex-direction: column; /* 윗줄 About project, 아랫줄 Share · Language */
@@ -408,7 +458,7 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
   border: 0;
   border-radius: 0;
   background: none;
-  font-size: max(12px, min(.677vw, 1.204vh));
+  font-size: max(13px, min(.729vw, 1.296vh)); /* 14px — 작은 글은 모두 14 */
   font-weight: 600;
   letter-spacing: .02em;
   text-align: left;
@@ -421,9 +471,8 @@ body:not([data-view="penta"]) .penta { visibility: hidden; transition: visibilit
 .share-menu [role="menuitemradio"]:hover,
 .share-menu [role="menuitemradio"]:focus-visible { color: #fff; background: rgb(255 255 255 / .1); outline: none; }
 .share-menu [role="menuitemradio"][aria-checked="true"] { color: #fff; } /* 지금 고른 말은 진하게 */
-/* 원판 화면에서만. 소개가 떠 있거나 글자가 날아가는 동안은 숨김 */
+/* 시작 화면과 원판 화면에서 보임. 나무·연못 화면이나 글자가 날아가는 동안은 숨김 */
 body:not([data-view="penta"]) .main-links,
-.penta.is-intro ~ .main-links,
 .penta.is-dim ~ .main-links { opacity: 0; visibility: hidden; pointer-events: none; }
 .main-link {
   padding: 8px max(10px, min(.625vw, 1.111vh));
@@ -596,7 +645,7 @@ body:not([data-view="penta"]) .main-links,
 /* 맨 아래 저작권 */
 .about-body > p.about-copy {
   margin-top: max(28px, min(2.083vw, 3.704vh));
-  font-size: max(12px, min(.729vw, 1.296vh));
+  font-size: max(13px, min(.729vw, 1.296vh)); /* 14px */
   letter-spacing: .02em;
   color: rgb(255 255 255 / .45);
 }
@@ -607,7 +656,7 @@ body:not([data-view="penta"]) .main-links,
   list-style: none;
   display: grid;
   gap: 16px;
-  font-size: max(16px, min(1.042vw, 1.852vh));
+  font-size: max(15px, min(.938vw, 1.667vh)); /* 18px — 회색 글 크기 */
   color: rgb(255 255 255 / .78);
 }
 .about-list b { display: block; color: #fff; font-weight: 700; }
@@ -796,7 +845,7 @@ body:not([data-view="penta"]) .tree-tools { display: flex; }
   height: auto;
   box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 12px 40px rgb(0 0 0 / .4);
 }
-.saved-note { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: rgb(255 255 255 / .6); text-align: center; word-break: break-all; }
+.saved-note { margin: 0; font-size: max(13px, min(.729vw, 1.296vh)) /* 14px */; font-weight: 600; letter-spacing: .02em; color: rgb(255 255 255 / .6); text-align: center; word-break: break-all; }
 .saved-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .saved-btn {
   min-width: 112px;

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>자음 · 한글의 철학</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <!-- Pretendard 에 없는 옛 글자 ㆁ ㆆ ㆅ ㅿ 만 Noto Sans KR 에서 받아 씀 (text= 로 그 네 글자만) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;text=%E3%86%81%E3%86%86%E3%86%85%E3%85%BF&amp;display=swap">
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/consonant.css">
   <script>
@@ -22,22 +24,28 @@
 
   <!-- ㄱ 나무: 가로로 한 획 그으면 ㅋ(가획), ㄱ 을 하나 더 쓰면 ㄲ(병서)이 되며 나무가 자란다 -->
   <canvas id="tree" role="img"
-          aria-label="맨 아래의 ㄱ 에서 글자로 된 나무가 자라는 그림. 화면 어디든 가로로 한 획 그으면 획이 더해져 ㅋ, ㄱ 모양(가로로 가다 꺾어 아래로)을 그리면 ㄱ 을 나란히 써서 ㄲ 이 됩니다."></canvas>
+          aria-label="맨 아래의 ㄱ 에서 글자로 된 나무가 자라는 그림. 화면 어디든 가로로 한 획 그으면 획이 더해져 ㅋ, ㄱ 모양(가로로 가다 꺾어 아래로)을 그리면 ㄱ 을 나란히 써서 ㄲ 이 됩니다. 나무가 다 자란 뒤 누르면 가지 끝마다 열매 ㆁ 이 맺히고, 한 번 더 누르면 열매와 낙엽이 떨어집니다."></canvas>
 
   <!-- ㅇ 연못: 꾹 누르고 있으면 ㅇ → ㆆ → ㅎ (가획), 떼면 떨어져 파문. ㅎ 옆에 ㅎ 을 떨어뜨리면 ㆅ (병서).
        파문이 닿으면 수련 봉오리가 피고 떠 있는 글자도 따라 울림. 다 피우면 통함 (js/pond.js) -->
   <canvas id="pond" role="img"
           aria-label="고요한 수면. 꾹 누르고 있으면 손끝의 ㅇ 이 부풀다가 획이 붙어 ㆆ, ㅎ 이 되고, 떼면 그 글자가 떨어져 파문이 퍼집니다. 획이 많을수록 물결이 셉니다. ㅎ 옆에 ㅎ 을 하나 더 떨어뜨리면 둘이 붙어 ㆅ 이 됩니다. 획이 많을수록 파문이 멀리 닿습니다. 파문이 수련 봉오리에 닿으면 꽃이 피고, 떠 있는 글자에 닿으면 그 글자도 따라 울려 파문이 번집니다. 봉오리를 모두 피우면 연못이 하나로 통합니다. Space 나 Enter 를 누르고 있어도 됩니다."></canvas>
 
+  <!-- ㅅ 쇠: 무거운 쇠 글자를 들고 떨어뜨리고 긁음. 높이 들어 내려찍으면 ㅈ·ㅊ(가획), 같은 글자끼리 세게 부딪히면 ㅆ·ㅉ(병서),
+       오래 긁어 달구면 ㅿ(이체). 쌓아서 화면 위 끝에 닿으면 탑이 한 덩어리 쇠로 굳음 (js/metal-1.js) -->
+  <canvas id="metal" role="img"
+          aria-label="바닥 위의 무거운 쇠 ㅅ 둘. 쇠 글자를 쌓아 올려 탑 꼭대기가 화면 위 끝에 닿으면 글자 사이 틈이 아래부터 쇳물처럼 메워져 탑이 한 덩어리 쇠로 굳고, 그 뒤로는 잡으면 탑이 통째로 움직입니다. 탑이 높아질수록 화면 위 끝에 가는 선이 진해집니다. 잡아 들어 올리면 잡은 자리에 매달려 흔들리고, 놓으면 떨어져 쿵 하고 박히며 불똥이 튑니다. 바닥에 닿은 채 끌면 다리 끝이 긁히며 불똥이 꼬리를 그립니다. 높이 들었다가 바닥에 세게 내려찍으면 획이 돋아 ㅈ, ㅊ 이 되고(그냥 놓아 떨어뜨리면 안 돋음), 같은 글자끼리 세게 부딪히면 맞붙어 ㅆ, ㅉ 이 되며, ㅅ 을 바닥에 오래 긁어 달구면 물러져 ㅿ 이 됩니다. 글자가 바뀔 때마다 새 ㅅ 이 하나씩 떨어지고, 놓인 글자는 사라지지 않습니다. 위·아래 화살표로 글자를 고르고, Space 로 들어 던지고 공중에서 한 번 더 누르면 내려찍으며, 왼쪽·오른쪽 화살표로 밀 수 있습니다."></canvas>
+
   <!-- 나무 화면 왼쪽 가운데: ㄱ 의 오행(위) + 가획·병서 설명(아래) 한 덩이 -->
   <div class="side-info" data-scene="tree">
   <div class="tree-element" aria-label="ㄱ 의 오행">
     <p class="el-name"><span class="el-hanja">木</span>나무 목</p>
     <p class="el-sense">성장 · 뻗어 나감</p>
+    <p class="el-sound">어금닛소리 · ㄱ → ㅋ · ㆁ</p>
   </div>
 
-  <!-- 가획·병서 설명. 같은 자리에 지금 안내하거나 방금 한 쪽 하나만 보임 -->
-  <aside class="rules" id="rules" aria-label="자음을 만드는 두 원리">
+  <!-- 가획·병서·이체 설명. 같은 자리에 지금 안내하거나 방금 한 쪽 하나만 보임 (이체는 다 자란 뒤 눌러 열매 ㆁ 이 맺힐 때) -->
+  <aside class="rules" id="rules" aria-label="자음을 만드는 원리">
     <div class="rule" data-rule="가획">
       <p class="rule-name">가획</p>
       <p class="rule-eg">ㄱ → ㅋ</p>
@@ -48,33 +56,74 @@
       <p class="rule-eg">ㄱ → ㄲ</p>
       <p class="rule-desc">같은 글자를 나란히 써서, 된소리를 나타냅니다.</p>
     </div>
+    <div class="rule" data-rule="이체">
+      <p class="rule-name">이체</p>
+      <p class="rule-eg">ㅇ → ㆁ</p>
+      <p class="rule-desc">획을 더하는 차례를 따르지 않고, 모양을 달리해 만든 글자입니다. ㆁ·ㄹ·ㅿ 세 글자가 있습니다.</p>
+      <p class="rule-desc rule-split">ㆁ(옛이응)은 혀뿌리가 목구멍을 막고 코로 내는 소리로, ㄱ 과 같은 어금닛소리입니다. 그래서 ㄱ 과 한 무리에 듭니다. 다만 소리가 ㅇ 과 비슷해 모양은 목구멍을 본뜬 ㅇ 을 빌렸습니다.</p>
+      <p class="rule-note">ㆁ 은 16세기 뒤로 ㅇ 에 합쳐져, 지금은 받침 ㅇ 의 소리로만 남아 있습니다.</p>
+    </div>
   </aside>
   </div>
 
-  <!-- 연못 화면 왼쪽 가운데: ㅇ 의 오행 + 가획·병서·통함 설명 (나무와 같은 자리·모양). 통함 칸의 ●○ 는 js/pond.js 가 채움 -->
+  <!-- 연못 화면 왼쪽 가운데: ㅇ 의 오행 + 가획·병서 설명 (나무와 같은 자리·모양) -->
   <div class="side-info" data-scene="pond">
   <div class="tree-element" aria-label="ㅇ 의 오행">
     <p class="el-name"><span class="el-hanja">水</span>물 수</p>
     <p class="el-sense">흐름 · 응축</p>
+    <p class="el-sound">목구멍소리 · ㅇ → ㆆ → ㅎ</p>
   </div>
 
   <aside class="rules" id="pond-rules" aria-label="ㅇ 에서 글자를 만드는 두 원리">
     <div class="rule" data-rule="가획">
       <p class="rule-name">가획</p>
       <p class="rule-eg">ㅇ → ㆆ → ㅎ</p>
-      <p class="rule-desc">획을 더할수록 목구멍소리가 세지고, 물결도 더 멀리 닿습니다.</p>
+      <p class="rule-desc">기본자에 획을 하나 더하면, 소리가 더 세집니다.</p>
       <p class="rule-note">ㆆ(여린히읗)은 훈민정음 초성 17자의 하나였지만, 15세기 뒤로 사라져 지금은 쓰지 않습니다.</p>
     </div>
     <div class="rule" data-rule="병서">
       <p class="rule-name">병서</p>
       <p class="rule-eg">ㅎ → ㆅ</p>
-      <p class="rule-desc">같은 글자를 나란히 써서, 두 겹 물결이 퍼집니다.</p>
+      <p class="rule-desc">같은 글자를 나란히 써서, 된소리를 나타냅니다.</p>
       <p class="rule-note">ㆅ 은 훈민정음에서 洪(홍)의 첫소리로 쓰였지만, 15세기 뒤로 사라져 지금은 쓰지 않습니다.</p>
     </div>
-    <div class="rule" data-rule="통함">
-      <p class="rule-name">통함</p>
-      <p class="rule-eg" id="pond-progress" aria-hidden="true">○○○○○</p>
-      <p class="rule-desc">파문이 닿으면 봉오리가 피고, 떠 있는 글자도 따라 울립니다. 큰 봉오리일수록 단단해서 센 파문이 닿아야 핍니다. 모두 피우면 연못이 하나로 통합니다.</p>
+  </aside>
+  </div>
+
+  <!-- 쇠 화면 왼쪽 가운데: ㅅ 의 오행 + 쌓기·가획·병서·이체·끝 설명 (나무·연못과 같은 자리·모양).
+       연못 뒤에 둠 — js/lang.js 가 .rule-desc 등을 차례대로 바꾸므로 앞 화면들의 차례가 밀리지 않게 -->
+  <div class="side-info" data-scene="metal">
+  <div class="tree-element" aria-label="ㅅ 의 오행">
+    <p class="el-name"><span class="el-hanja">金</span>쇠 금</p>
+    <p class="el-sense">단단함 · 날카로움</p>
+    <p class="el-sound">잇소리 · ㅅ → ㅈ → ㅊ · ㅿ</p>
+  </div>
+
+  <aside class="rules" id="metal-rules" aria-label="ㅅ 에서 글자를 만드는 원리">
+    <div class="rule is-active" data-rule="손맛">
+      <p class="rule-name">하늘까지 쌓기</p>
+      <p class="rule-desc">쇠 글자를 쌓아 올려 탑 꼭대기가 화면 위 끝에 닿게 해 보세요. 높이 들어 내려찍거나, 같은 글자끼리 세게 부딪히거나, 바닥에 오래 긁으면 쇠가 달라지고, 그때마다 새 ㅅ 이 하나 떨어집니다.</p>
+    </div>
+    <div class="rule" data-rule="가획">
+      <p class="rule-name">가획</p>
+      <p class="rule-eg">ㅅ → ㅈ → ㅊ</p>
+      <p class="rule-desc">높이 들었다가 바닥에 내려찍을 때마다 획이 하나씩 돋습니다. 획이 늘수록 더 무겁고, 소리도 더 셉니다.</p>
+    </div>
+    <div class="rule" data-rule="병서">
+      <p class="rule-name">병서</p>
+      <p class="rule-eg">ㅅ → ㅆ · ㅈ → ㅉ</p>
+      <p class="rule-desc">같은 글자를 나란히 써서 된소리를 나타냅니다. 같은 글자끼리 세게 부딪히면 맞붙고, 다른 글자끼리는 튕겨 나갑니다.</p>
+    </div>
+    <div class="rule" data-rule="이체">
+      <p class="rule-name">이체</p>
+      <p class="rule-eg">ㅅ → ㅿ</p>
+      <p class="rule-desc">획을 더하지 않고 모양을 달리해 만든 글자입니다. 달아올라 물러진 ㅅ 처럼, ㅿ(반치음)은 ㅅ 보다 여린 소리입니다.</p>
+      <p class="rule-note">ㅿ 은 16세기 뒤로 쓰이지 않게 되었습니다.</p>
+    </div>
+    <div class="rule" data-rule="끝">
+      <p class="rule-name">쇠가 굳습니다</p>
+      <p class="rule-eg">ㅅ ㅈ ㅊ ㅆ ㅉ ㅿ</p>
+      <p class="rule-desc">"이는 단단하고 끊으니 쇠(金)다." 잇소리 ㅅ 은 단단한 이에 닿아 나는 소리라 오행의 쇠에 해당합니다.</p>
     </div>
   </aside>
   </div>
@@ -83,38 +132,41 @@
   <section class="penta" id="penta" aria-label="다섯 기본 자음">
     <svg class="penta-svg" viewBox="-100 -100 200 200"></svg>
 
+    <!-- 화면 위 가운데: 원판 전체의 제목 (오른쪽 위 음양 버튼과 같은 높이) -->
+    <p class="penta-eyebrow">음양오행 陰陽五行</p>
+
     <!-- 맨 위 칸 글자 아래: 그 글자의 오행 설명. 원판을 돌리면 맨 위 칸에 맞춰 바뀜 (js/penta.js) -->
     <!-- 바탕: 훈민정음 해례본 제자해 "천지의 도는 음양오행일 뿐이니, 사람의 소리도 음양의 이치가 있다" -->
     <div class="elements" id="elements">
       <article class="element" data-k="0">
-        <p class="el-eyebrow">음양오행 陰陽五行</p>
         <p class="el-name"><span class="el-hanja">木</span>나무 목</p>
         <p class="el-sense">성장 · 뻗어 나감</p>
-        <p class="el-meta">혀뿌리를 본뜸 · ㄱ → ㅋ</p>
+        <p class="el-meta">어금닛소리 · ㄱ → ㅋ · ㆁ</p>
+        <p class="el-why">어금니는 어긋나고 길어 나무에 속합니다</p>
       </article>
       <article class="element" data-k="1">
-        <p class="el-eyebrow">음양오행 陰陽五行</p>
         <p class="el-name"><span class="el-hanja">火</span>불 화</p>
         <p class="el-sense">확산 · 타오름</p>
-        <p class="el-meta">혀를 본뜸 · ㄴ → ㄷ → ㅌ</p>
+        <p class="el-meta">혓소리 · ㄴ → ㄷ → ㅌ · ㄹ</p>
+        <p class="el-why">혀는 날래게 움직여 불에 속합니다</p>
       </article>
       <article class="element" data-k="2">
-        <p class="el-eyebrow">음양오행 陰陽五行</p>
         <p class="el-name"><span class="el-hanja">土</span>흙 토</p>
         <p class="el-sense">모임 · 포용</p>
-        <p class="el-meta">입을 본뜸 · ㅁ → ㅂ → ㅍ</p>
+        <p class="el-meta">입술소리 · ㅁ → ㅂ → ㅍ</p>
+        <p class="el-why">입술은 모나고 합해져 흙에 속합니다</p>
       </article>
       <article class="element" data-k="3">
-        <p class="el-eyebrow">음양오행 陰陽五行</p>
         <p class="el-name"><span class="el-hanja">金</span>쇠 금</p>
         <p class="el-sense">단단함 · 날카로움</p>
-        <p class="el-meta">이를 본뜸 · ㅅ → ㅈ → ㅊ</p>
+        <p class="el-meta">잇소리 · ㅅ → ㅈ → ㅊ · ㅿ</p>
+        <p class="el-why">이는 단단하고 끊어 쇠에 속합니다</p>
       </article>
       <article class="element" data-k="4">
-        <p class="el-eyebrow">음양오행 陰陽五行</p>
         <p class="el-name"><span class="el-hanja">水</span>물 수</p>
         <p class="el-sense">흐름 · 응축</p>
-        <p class="el-meta">목구멍을 본뜸 · ㅇ → ㆆ → ㅎ</p>
+        <p class="el-meta">목구멍소리 · ㅇ → ㆆ → ㅎ</p>
+        <p class="el-why">목구멍은 깊고 젖어 물에 속합니다</p>
       </article>
     </div>
   </section>
@@ -305,6 +357,7 @@
 
   <script src="js/consonant.js"></script>
   <script src="js/pond.js"></script>
+  <script src="js/metal-1.js"></script>
   <script src="js/penta.js"></script>
   <script src="js/theme.js"></script>
   <script src="js/links.js"></script>
