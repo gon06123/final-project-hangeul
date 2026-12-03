@@ -78,7 +78,7 @@ body:not([data-view="metal"]) [data-scene="metal"] {
   left: calc(var(--edge) + max(4px, min(.26vw, .463vh))); /* 왼쪽 위 버튼들과 같은 세로줄에서 살짝 안쪽 (1920×1080 에서 5px) */
   top: 42%; /* 가운데(50%)보다 조금 위: 아래로 길어지는 설명 카드(이체 등)가 화면 아래에 덜 붙게 */
   z-index: 1;
-  width: max(220px, min(17.188vw, 30.556vh)); /* 330px */
+  width: max(250px, min(19.792vw, 35.185vh)); /* 380px — 글자를 키운 만큼 넓힘 */
   display: flex;
   flex-direction: column;
   pointer-events: none;
@@ -93,11 +93,11 @@ body:not([data-view="metal"]) [data-scene="metal"] {
 .side-info .rules { margin-top: calc(var(--info-gap) / 2); }
 .tree-element p { margin: 0; }
 .tree-element .el-name:first-child { margin-top: 0 !important; }
-/* 글자 단계는 원판과 같은 넷: 제목(36 木 나무 목) / 소제목(22 굵게: 가획) /
-   본문(16 진한 회색: ㄱ → ㅋ · 설명) / 회색 글(18: 성질 · 소리 줄 — 둘이 붙어 한 덩이) */
+/* 글자 단계는 원판과 같은 넷: 제목(42 木 나무 목) / 소제목(26 굵게: 가획) /
+   본문(19 진한 회색: ㄱ → ㅋ · 설명) / 회색 글(21: 성질 · 소리 줄 — 둘이 붙어 한 덩이) */
 .tree-element .el-sense,
 .tree-element .el-sound {
-  font-size: max(15px, min(.938vw, 1.667vh)); /* 18px */
+  font-size: max(17px, min(1.094vw, 1.944vh)); /* 21px */
   font-weight: 500;
   line-height: 1.55;
   color: var(--muted);
@@ -116,20 +116,20 @@ body:not([data-view="metal"]) [data-scene="metal"] {
 .rule.is-active { opacity: 1; transform: none; }
 .rule p { margin: 0; }
 .rule-name {
-  font-size: max(17px, min(1.146vw, 2.037vh)); /* 1920×1080 에서 22px — 원판의 소리 줄과 같은 소제목 */
+  font-size: max(19px, min(1.354vw, 2.407vh)); /* 1920×1080 에서 26px — 원판의 소리 줄과 같은 소제목 */
   font-weight: 700;
   letter-spacing: -.02em;
 }
 /* 보기(ㄱ → ㅋ)는 설명과 같은 본문 단계 */
 .rule-eg {
   margin-top: max(4px, min(.26vw, .463vh)) !important;
-  font-size: max(14px, min(.833vw, 1.481vh)); /* 16px */
+  font-size: max(16px, min(.99vw, 1.759vh)); /* 19px */
   line-height: 1.55;
   color: var(--soft);
 }
 .rule-desc {
   margin-top: max(6px, min(.365vw, .648vh)) !important;
-  font-size: max(14px, min(.833vw, 1.481vh)); /* 16px */
+  font-size: max(16px, min(.99vw, 1.759vh)); /* 19px */
   line-height: 1.55;
   color: var(--soft);
 }
@@ -140,7 +140,7 @@ body:not([data-view="metal"]) [data-scene="metal"] {
   margin-top: max(10px, min(.521vw, .926vh)) !important;
   padding-top: max(8px, min(.417vw, .741vh));
   border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
-  font-size: max(14px, min(.833vw, 1.481vh)); /* 16px — 설명과 같게 */
+  font-size: max(16px, min(.99vw, 1.759vh)); /* 19px — 설명과 같게 */
   line-height: 1.55;
   color: var(--soft);
 }
@@ -253,7 +253,7 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
   margin: 0;
   transform: translate(-50%, -50%);
   white-space: nowrap;
-  font-size: max(15px, min(.938vw, 1.667vh)); /* 18px — 회색 글 단계 (원판의 성장 · 뻗어 나감과 같게) */
+  font-size: max(17px, min(1.094vw, 1.944vh)); /* 21px — 회색 글 단계 (원판의 성장 · 뻗어 나감과 같게) */
   font-weight: 500;
   color: var(--muted);
   pointer-events: none;
@@ -273,7 +273,7 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
 .element p { margin: 0; }
 .el-name {
   margin-top: max(6px, min(.312vw, .556vh)) !important;
-  font-size: max(24px, min(1.875vw, 3.333vh)); /* 36px */
+  font-size: max(28px, min(2.188vw, 3.889vh)); /* 42px */
   font-weight: 700;
   letter-spacing: -.02em;
   line-height: 1.3;
@@ -283,11 +283,11 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
   font-size: 1.3em;
   font-weight: 500;
 }
-/* 원판 설명: 제목(36 오행) / 소제목(22 굵게: 어금닛소리 · ㄱ → ㅋ · ㆁ) /
-   회색 글(18: 성질 · 맨 아래 까닭). 맨 위 음양오행은 화면 제목(.penta-eyebrow) */
+/* 원판 설명: 제목(42 오행) / 소제목(26 굵게: 어금닛소리 · ㄱ → ㅋ · ㆁ) /
+   회색 글(21: 성질 · 맨 아래 까닭). 맨 위 음양오행은 화면 제목(.penta-eyebrow) */
 .element .el-meta {
   margin-top: max(20px, min(1.25vw, 2.222vh)) !important; /* 24px: 성질과 한 줄 띄움 */
-  font-size: max(17px, min(1.146vw, 2.037vh)); /* 22px */
+  font-size: max(19px, min(1.354vw, 2.407vh)); /* 26px */
   font-weight: 700;
   line-height: 1.55;
   color: var(--soft);
@@ -295,7 +295,7 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
 /* 작은 회색 글은 나무·연못 화면 왼쪽의 성질·소리 줄(.tree-element .el-sense)과 같은 크기·굵기 */
 .element .el-sense,
 .element .el-why {
-  font-size: max(15px, min(.938vw, 1.667vh)); /* 18px */
+  font-size: max(17px, min(1.094vw, 1.944vh)); /* 21px */
   font-weight: 500;
   line-height: 1.55;
   color: var(--muted);
@@ -382,7 +382,7 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
   line-height: 1.25;
 }
 .intro-desc {
-  font-size: max(17px, min(1.146vw, 2.037vh)); /* 22px — 소제목 크기 */
+  font-size: max(19px, min(1.354vw, 2.407vh)); /* 26px — 소제목 크기 */
   line-height: 1.6;
   color: var(--soft);
 }
@@ -393,7 +393,7 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
   padding: 8px 12px;
   border: 0;
   background: none;
-  font-size: max(14px, min(.833vw, 1.481vh)); /* 16px — 본문 크기 */
+  font-size: max(16px, min(.99vw, 1.759vh)); /* 19px — 본문 크기 */
   font-weight: 600;
   letter-spacing: .04em;
   color: var(--muted);
@@ -439,7 +439,7 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
   bottom: 0; /* 창 아래 끝 = Share 버튼 아래 끝 → 열리면 Share 글자를 덮음 */
   left: 50%;
   transform: translateX(-50%);
-  min-width: 108px;
+  min-width: max(108px, min(6.458vw, 11.481vh)); /* 1920×1080 에서 124px — 글자 크기에 맞춰 */
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -458,7 +458,7 @@ body[data-view="metal"] .cell.is-flying .cell-dot { visibility: hidden; }
   border: 0;
   border-radius: 0;
   background: none;
-  font-size: max(13px, min(.729vw, 1.296vh)); /* 14px — 작은 글은 모두 14 */
+  font-size: max(14px, min(.833vw, 1.481vh)); /* 16px — 작은 글은 모두 14 */
   font-weight: 600;
   letter-spacing: .02em;
   text-align: left;
@@ -478,7 +478,7 @@ body:not([data-view="penta"]) .main-links,
   padding: 8px max(10px, min(.625vw, 1.111vh));
   border: 0;
   background: none;
-  font-size: max(13px, min(.729vw, 1.296vh));
+  font-size: max(14px, min(.833vw, 1.481vh));
   font-weight: 600;
   letter-spacing: .04em;
   color: var(--muted);
@@ -645,18 +645,18 @@ body:not([data-view="penta"]) .main-links,
 /* 맨 아래 저작권 */
 .about-body > p.about-copy {
   margin-top: max(28px, min(2.083vw, 3.704vh));
-  font-size: max(13px, min(.729vw, 1.296vh)); /* 14px */
+  font-size: max(14px, min(.833vw, 1.481vh)); /* 16px */
   letter-spacing: .02em;
   color: rgb(255 255 255 / .45);
 }
-.about-body > p:not(.about-copy) { font-size: max(17px, min(1.146vw, 2.037vh)); line-height: 1.7; color: rgb(255 255 255 / .86); }
+.about-body > p:not(.about-copy) { font-size: max(19px, min(1.354vw, 2.407vh)); line-height: 1.7; color: rgb(255 255 255 / .86); }
 .about-list {
   margin-top: 26px !important;
   padding: 0;
   list-style: none;
   display: grid;
   gap: 16px;
-  font-size: max(15px, min(.938vw, 1.667vh)); /* 18px — 회색 글 크기 */
+  font-size: max(17px, min(1.094vw, 1.944vh)); /* 21px — 회색 글 크기 */
   color: rgb(255 255 255 / .78);
 }
 .about-list b { display: block; color: #fff; font-weight: 700; }
@@ -845,15 +845,15 @@ body:not([data-view="penta"]) .tree-tools { display: flex; }
   height: auto;
   box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 12px 40px rgb(0 0 0 / .4);
 }
-.saved-note { margin: 0; font-size: max(13px, min(.729vw, 1.296vh)) /* 14px */; font-weight: 600; letter-spacing: .02em; color: rgb(255 255 255 / .6); text-align: center; word-break: break-all; }
+.saved-note { margin: 0; font-size: max(14px, min(.833vw, 1.481vh)) /* 16px */; font-weight: 600; letter-spacing: .02em; color: rgb(255 255 255 / .6); text-align: center; word-break: break-all; }
 .saved-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .saved-btn {
-  min-width: 112px;
-  padding: 10px 18px;
+  min-width: max(112px, min(6.667vw, 11.852vh)); /* 1920×1080 에서 128px */
+  padding: max(10px, min(.625vw, 1.111vh)) max(18px, min(1.094vw, 1.944vh)); /* 12px 21px */
   border: 1px solid rgb(255 255 255 / .32);
   border-radius: 0;
   background: none;
-  font: 600 14px/1.2 var(--font);
+  font: 600 max(14px, min(.833vw, 1.481vh))/1.2 var(--font); /* 16px — 작은 글 단계 */
   letter-spacing: .02em;
   color: #fff;
   cursor: pointer;
@@ -866,11 +866,11 @@ body:not([data-view="penta"]) .tree-tools { display: flex; }
 /* 닫기 ×: 그림 오른쪽 위 바깥 (좁은 화면에서는 그림 위 안쪽) */
 .saved-close {
   position: absolute;
-  top: -40px;
+  top: calc(-1 * max(40px, min(2.5vw, 4.444vh))); /* 1920×1080 에서 -48px */
   right: 0;
-  width: 32px;
-  height: 32px;
-  padding: 6px;
+  width: max(32px, min(1.875vw, 3.333vh));        /* 36px */
+  height: max(32px, min(1.875vw, 3.333vh));
+  padding: max(6px, min(.365vw, .648vh));
   border: 0;
   background: none;
   color: rgb(255 255 255 / .72);
