@@ -9,15 +9,15 @@
   // [선택자, 영어] — 영어가 문자열이면 맞는 요소 모두에, 배열이면 차례대로 하나씩
   const EN = [
     // 나무·연못 화면 왼쪽 설명
-    ['.side-info[data-scene="tree"] .el-sound', 'Molar sound · ㄱ → ㅋ · variant ㆁ'],
-    ['.side-info[data-scene="pond"] .el-sound', 'Throat sound · ㅇ → ㆆ → ㅎ'],
+    ['.side-info[data-scene="tree"] .el-sound', 'Molar sound ㄱ → ㅋ · variant ㆁ'],
+    ['.side-info[data-scene="pond"] .el-sound', 'Throat sound ㅇ → ㆆ → ㅎ'],
     ['.side-info[data-scene="tree"] .el-name', '<span class="el-hanja">木</span>Wood'],
     ['.side-info[data-scene="tree"] .el-sense', 'Growth · Reaching out'],
     ['.side-info[data-scene="pond"] .el-name', '<span class="el-hanja">水</span>Water'],
     ['.side-info[data-scene="pond"] .el-sense', 'Flow · Condensing'],
     ['.side-info[data-scene="metal"] .el-name', '<span class="el-hanja">金</span>Metal'],
     ['.side-info[data-scene="metal"] .el-sense', 'Firmness · Sharpness'],
-    ['.side-info[data-scene="metal"] .el-sound', 'Tooth sound · ㅅ → ㅈ → ㅊ · variant ㅿ'],
+    ['.side-info[data-scene="metal"] .el-sound', 'Tooth sound ㅅ → ㅈ → ㅊ · variant ㅿ'],
     ['.rule[data-rule="가획"] .rule-name', 'Adding strokes'],
     ['.rule[data-rule="병서"] .rule-name', 'Doubling'],
     ['.rule[data-rule="이체"] .rule-name', 'Variant form'],
@@ -68,11 +68,11 @@
       'The throat is deep and moist, so it belongs to water',
     ]],
     ['.element .el-meta', [
-      'Molar sound · ㄱ → ㅋ · variant ㆁ',
-      'Tongue sound · ㄴ → ㄷ → ㅌ · variant ㄹ',
-      'Lip sound · ㅁ → ㅂ → ㅍ',
-      'Tooth sound · ㅅ → ㅈ → ㅊ · variant ㅿ',
-      'Throat sound · ㅇ → ㆆ → ㅎ',
+      'Molar sound ㄱ → ㅋ · variant ㆁ',
+      'Tongue sound ㄴ → ㄷ → ㅌ · variant ㄹ',
+      'Lip sound ㅁ → ㅂ → ㅍ',
+      'Tooth sound ㅅ → ㅈ → ㅊ · variant ㅿ',
+      'Throat sound ㅇ → ㆆ → ㅎ',
     ]],
 
     // About project 창: 그림
